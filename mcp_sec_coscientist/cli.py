@@ -22,9 +22,12 @@ def main(argv=None):
     run = commands.add_parser('run', help='Score a JSON array of precomputed results')
     holdout = commands.add_parser('holdout-eval', help='Evaluate 30 offline cases with Wilson intervals')
     replay = commands.add_parser('replay-eval', help='Export strict-allowlist offline trace replay spans')
-    for p in (bench, live, run, holdout, replay):
+    tdb = commands.add_parser('trajectdb-eval', help='Export replay spans and run opt-in TrajectDB ATQL evaluation')
+    for p in (bench, live, run, holdout, replay, tdb):
         p.add_argument('--out-dir', default='reports')
     replay.add_argument('--case', action='append', default=None, help='Holdout case ID to replay (repeatable)')
+    tdb.add_argument('--case', action='append', default=None, help='Holdout case ID to replay (repeatable)')
+    tdb.add_argument('--trajectdb-url', default=None, help='Optional live TrajectDB HTTP endpoint (default: offline)')
     analyze.add_argument('target')
     analyze.add_argument('--format', choices=['text', 'json'], default='text')
     run.add_argument('target')
@@ -32,6 +35,12 @@ def main(argv=None):
     run.add_argument('--mode', choices=['offline', *PROVIDERS], default='offline')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'trajectdb-eval':
+            from .trajectdb_bridge import run_trajectdb_eval, write_trajectdb_report
+            report = run_trajectdb_eval(trajectdb_url=args.trajectdb_url, case_ids=args.case)
+            out_file = write_trajectdb_report(args.out_dir, report)
+            print(str(out_file))
+            return 0
         if args.command == 'replay-eval':
             from .reporter import write_replay
             from .trace_replay import replay_evaluation
@@ -100,9 +109,9 @@ def main(argv=None):
         else:
             print(json.dumps(summary if fmt == 'json' else sarif(rows, summary)))
         return int(not synthetic and any(row[2] for row in rows))
-    except (ValueError, OSError, OverflowError):
-        if args.command == 'replay-eval':
-            msg = 'Invalid replay case, corpus or report destination.'
+    except (ValueError, OSError, OverflowError, RuntimeError):
+        if args.command in ('replay-eval', 'trajectdb-eval'):
+            msg = 'Invalid replay/TrajectDB configuration, corpus or report destination.'
         else:
             msg = 'Invalid results, path or report destination.'
         print(msg, file=sys.stderr)
