@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-sec-coscientist"
+version = "0.1.0"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+description = "Offline scoring and reporting for paired binary experiment results"
+
+[project.scripts]
+mcp-sec-coscientist = "mcp_sec_coscientist.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mcp_sec_coscientist*"]
+
+[tool.setuptools.package-data]
+mcp_sec_coscientist = ["benchmarks/*.json"]

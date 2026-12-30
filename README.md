@@ -1,0 +1,52 @@
+# mcp-sec-coscientist v0.1.0
+
+Zero-dependency scientific hypothesis-experiment-verification agent and paired evaluation harness for MCP configuration and AI skill policies (Python 3.11+, stdlib only, MIT).
+
+AI 에이전트 MCP 설정과 스킬 파일에 대해 **가설 수립(`hypothesize.py`) → 오프라인 격리 검증 실험(`experiment.py`) → 정량 평가(`evaluate.py`) → 재현 보고서(`SARIF 2.1.0` / `JSONL` / `Markdown`)** 루프를 실행하는 무의존성 과학 연구 에이전트입니다.
+
+## Quickstart
+
+```sh
+python -m unittest discover -s tests -v
+python -m mcp_sec_coscientist doctor
+python -m mcp_sec_coscientist live-bench --out-dir reports
+python -m mcp_sec_coscientist analyze .mcp.json --format json
+```
+
+## Live 40-Case Benchmark (`live_corpus_40.json`, Python 3.12.10)
+
+`live-bench` executes both a single-layer `naive_regex` baseline and the hypothesis-verification loop (`mcpServers` + `servers`, context-aware shell disambiguation, offline WHATWG IP/IMDS normalization, IPv6 `%25` zone-ID handling, placeholder exemption, exact `npx`/`uvx` pinning, hidden HTML comment / BiDi checks) on 20 synthetic threat cases and 20 tricky benign controls:
+
+| Metric | Baseline (`naive_regex`) | Verify-Off Ablation (any hypothesis) | Co-Scientist Loop | Delta (Co-Sci vs Baseline) |
+|---|---:|---:|---:|---:|
+| TP / FP / TN / FN | 17 / 8 / 12 / 3 | 20 / 13 / 7 / 0 | 20 / 0 / 20 / 0 | — |
+| Precision | 0.6800 | 0.6061 (`20/33`) | 1.0000 | +0.3200 |
+| Recall | 0.8500 | 1.0000 | 1.0000 | +0.1500 |
+| F1 | 0.7556 (`34/45`) | 0.7547 (`40/53`) | 1.0000 | +0.2444 (`+11/45`) |
+| FPR | 0.4000 | 0.6500 | 0.0000 | -0.4000 |
+| FNR | 0.1500 | 0.0000 | 0.0000 | -0.1500 |
+| Median / p95 latency (ms) | 0.0139 / 0.0677 | N/A (ablation) | 0.0474 / 0.1083 | — |
+
+**Fairness & Limitations:** This is a synthetic 40-case benchmark designed to isolate known disambiguation and encoding behaviors; it is **not** a substitute for real-world field prevalence or runtime sandboxing. The `naive_regex` baseline scans raw text and misses `P09`, `P10`, and `P13` (structured JSON `command`+`args` separation and `Authorization: Bearer` header rule), while the Co-Scientist loop parses structured MCP fields (`mcpServers` + `servers`). The **Verify-Off** ablation row uses the exact same structured parser and hypothesis generator with the verification layer turned off, confirming that the verification stage eliminates all 13 candidate false positives (`FP 13 -> 0`, `FPR 0.6500 -> 0.0000`). The separate `benchmark` command checks metric math only using `corpus_40.json` (invented outcomes).
+
+## Optional Aggregate-Only LLM Adapters (Nebius Token Factory / Upstage Solar)
+
+Offline mode is the default (zero network, zero API key). To request a structured metric review over aggregate confusion counts only (`TP/FP/TN/FN` — never raw files or secrets):
+
+- **Nebius Token Factory (direct endpoint):** set `NEBIUS_API_KEY` + `COSCIENTIST_MODEL`, pass `--mode nebius` to `run`.
+- **Upstage Solar:** set `UPSTAGE_API_KEY` + `COSCIENTIST_MODEL`, pass `--mode upstage` to `run`.
+- **Custom OpenAI-compatible:** set `COSCIENTIST_API_BASE` + `COSCIENTIST_API_KEY` + `COSCIENTIST_MODEL`, pass `--mode custom`.
+
+## Docker (Non-Root UID 10001)
+
+```sh
+docker build -t mcp-sec-coscientist .
+docker run --rm --read-only --network none mcp-sec-coscientist
+docker run --rm --read-only --network none --tmpfs /tmp mcp-sec-coscientist python -m mcp_sec_coscientist live-bench --out-dir /tmp/reports
+```
+
+## Security & Safety Guarantees
+
+- Zero network, zero DNS lookups, and zero subprocess execution in `hypothesize.py`, `experiment.py`, `evaluate.py`, and `live-bench`.
+- Rejects symlinks, Windows reparse points, parent traversal (`..`), duplicate JSON keys, non-finite constants, nesting > 64, and files > 512 KiB.
+- Never echoes raw secrets; outputs SHA-256 evidence fingerprints only.

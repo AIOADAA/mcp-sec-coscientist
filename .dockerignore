@@ -1,0 +1,5 @@
+*
+!LICENSE
+!pyproject.toml
+!mcp_sec_coscientist/
+mcp_sec_coscientist/**/__pycache__/

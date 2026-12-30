@@ -1,0 +1,92 @@
+import argparse
+import json
+import sys
+
+from .evaluate import evaluate, fixture, read_results
+from .llm_adapter import PROVIDERS, review
+from .reporter import markdown, sarif, write_reports
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, 'Invalid arguments. Use --help.\n')
+
+
+def main(argv=None):
+    parser = Parser(prog='mcp-sec-coscientist', description='Score precomputed binary outcomes.')
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('doctor')
+    bench = commands.add_parser('benchmark', help='Run synthetic scoring self-test')
+    live = commands.add_parser('live-bench', help='Execute naive_regex baseline vs Co-Scientist on 40-case corpus')
+    analyze = commands.add_parser('analyze', help='Analyze an MCP JSON config or skill file offline')
+    run = commands.add_parser('run', help='Score a JSON array of precomputed results')
+    for p in (bench, live, run):
+        p.add_argument('--out-dir', default='reports')
+    analyze.add_argument('target')
+    analyze.add_argument('--format', choices=['text', 'json'], default='text')
+    run.add_argument('target')
+    run.add_argument('--format', choices=['text', 'json', 'sarif', 'md'], default='text')
+    run.add_argument('--mode', choices=['offline', *PROVIDERS], default='offline')
+    args = parser.parse_args(argv)
+    try:
+        if args.command == 'live-bench':
+            from .evaluate import live_benchmark
+            rows, summary, traces = live_benchmark()
+            write_reports(
+                args.out_dir,
+                rows,
+                summary,
+                extra_files={'experiment_traces.jsonl': '\n'.join(json.dumps(t) for t in traces)},
+            )
+            print(markdown(summary))
+            return 0
+        if args.command == 'analyze':
+            from .evaluate import checked_path
+            from .experiment import run_experiments
+            target = checked_path(args.target)
+            if not target.is_file():
+                raise ValueError
+            kind = 'json' if target.suffix.lower() == '.json' else 'markdown'
+            with target.open('rb') as stream:
+                raw = stream.read(512 * 1024 + 1)
+            if len(raw) > 512 * 1024:
+                raise ValueError
+            results, found = run_experiments(raw.decode('utf-8-sig'), kind=kind)
+            payload = {
+                'count': len(results),
+                'confirmed': sum(1 for r in results if r.decision == 'CONFIRMED'),
+                'results': [r.__dict__ for r in results],
+            }
+            if args.format == 'json':
+                print(json.dumps(payload, indent=2))
+            else:
+                for r in results:
+                    print(f'{r.hypothesis_id} [{r.decision}] {r.threat_class} ({r.owasp_asi}) -> {r.rule_id} @ {r.location} ({r.duration_ms}ms)')
+                if not results:
+                    print('No policy hypotheses triggered.')
+            return int(found)
+        synthetic = args.command != 'run'
+        rows = fixture() if synthetic else read_results(args.target)
+        summary = evaluate(rows, synthetic=synthetic)
+        if synthetic:
+            if (summary['baseline']['F1'], summary['candidate']['F1'], summary['candidate']['p95_ms']) != (.75, .8, 76):
+                raise ValueError
+            if args.command == 'doctor':
+                print('OK: offline scorer and packaged 40-row self-test')
+                return 0
+        else:
+            summary['review'] = review(summary, args.mode)
+        write_reports(args.out_dir, rows, summary, getattr(args, 'target', None))
+        fmt = getattr(args, 'format', 'md')
+        if fmt == 'md':
+            print(markdown(summary))
+        elif fmt == 'text':
+            print(summary['note'])
+            for key in ('baseline', 'candidate', 'delta', 'review'):
+                print(key, summary[key])
+        else:
+            print(json.dumps(summary if fmt == 'json' else sarif(rows, summary)))
+        return int(not synthetic and any(row[2] for row in rows))
+    except (ValueError, OSError, OverflowError):
+        print('Invalid results, path or report destination.', file=sys.stderr)
+        return 2
