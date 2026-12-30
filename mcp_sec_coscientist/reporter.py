@@ -84,3 +84,58 @@ def write_holdout(folder, report):
     _write_files(folder, {'holdout_eval.json': json.dumps(report, indent=2),
                           'holdout_eval.md': text, 'holdout_eval.sarif': json.dumps(log, indent=2)})
     return text
+
+
+def write_replay(folder, report):
+    from .trace_replay import validate_redacted_span
+
+    validated_spans = [validate_redacted_span(s) for s in report['spans']]
+    metrics = report['static_metrics']
+    lines = [
+        '# Offline trace replay evaluation',
+        '',
+        f"Cases: {len(report['selected_cases'])} | Spans: {len(validated_spans)} | Export enabled: {report['export_enabled']}",
+        '',
+        '## Reconciled static metrics',
+        '',
+        '| TP | FP | TN | FN | Precision | Recall | F1 |',
+        '|---:|---:|---:|---:|---:|---:|---:|',
+        (
+            f"| {metrics['TP']} | {metrics['FP']} | {metrics['TN']} | {metrics['FN']} | "
+            f"{metrics['precision']} | {metrics['recall']} | {metrics['F1']} |"
+        ),
+        '',
+        '## Stage match rates (derived simulations)',
+        '',
+        'Hook verdicts are deterministic counterfactual projections of the static decision; they do not represent independent runtime evaluations. A post-tool span does not imply a denied tool executed.',
+        '',
+        '| Stage | Match rate |',
+        '|---|---:|',
+    ]
+    for stage, rate in report['stage_match_rates'].items():
+        lines.append(f'| {stage} | {rate} |')
+    if report['highlights']:
+        lines.extend(['', '## Pinned regression cases', ''])
+        for item in report['highlights']:
+            rules = ', '.join(item['rule_ids']) if item['rule_ids'] else 'none'
+            lines.append(
+                f"- **{item['outcome']} {item['case_id']}** ({item['threat_class']}): "
+                f"expected `{item['expected_decision']}`, observed `{item['observed_decision']}`, "
+                f"rules `{rules}` — {item['note']}"
+            )
+    lines.extend([
+        '',
+        '## Offline export guarantee',
+        '',
+        'Static latency is measured locally (`perf_counter`); hook durations are illustrative constants (`0.05 ms`). Classification and simulated verdicts are deterministic for fixed inputs and verifier code, while measured static timings vary between runs.',
+        'No network call is performed (`export_enabled: False`). Disabling export leaves all local verdicts unchanged.',
+        'Spans pass strict allowlist validation; raw configs, URLs, locations, and secrets are never written.',
+    ])
+    text = '\n'.join(lines).replace('None', 'N/A')
+    clean_report = dict(report, spans=validated_spans)
+    _write_files(folder, {
+        'replay_traces.jsonl': '\n'.join(json.dumps(s, separators=(',', ':')) for s in validated_spans),
+        'replay_summary.json': json.dumps(clean_report, indent=2),
+        'replay_eval.md': text,
+    })
+    return text

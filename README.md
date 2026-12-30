@@ -1,4 +1,4 @@
-# mcp-sec-coscientist v0.2.0
+# mcp-sec-coscientist v0.3.0
 
 Check MCP configurations and `SKILL.md` policies offline, then measure how often the checks are right. Python 3.11+, standard library only, MIT.
 
@@ -11,8 +11,18 @@ python -m unittest discover -s tests -v
 python -m mcp_sec_coscientist doctor
 python -m mcp_sec_coscientist live-bench --out-dir reports
 python -m mcp_sec_coscientist holdout-eval --out-dir reports
+python -m mcp_sec_coscientist replay-eval --out-dir reports --case A08 --case B09
 python -m mcp_sec_coscientist analyze .mcp.json --format json
 ```
+
+## Offline Trace Replay (`replay-eval`, v0.3.0)
+
+`replay-eval` reruns the current static verifier against the 30 frozen synthetic inputs in `holdout_30.json` and projects each result into deterministic, counterfactual `hook_pre` and `hook_post` policy verdicts (3 spans per case). Output files (`replay_traces.jsonl`, `replay_summary.json`, `replay_eval.md`) pass a fail-closed allowlist validator (`ALLOWED_SPAN_KEYS`) that rejects extra keys, raw configurations, URLs, fixture markers, and secret prefixes.
+
+- Reconciles static counts with `holdout-eval` (`TP 11 · FP 4 · TN 11 · FN 4`) when unfiltered; an executable invariant checks that each static span matches the verifier prediction.
+- Pins `A08` (`FN`: env/authorization scope) and `B09` (`FP`: handbook relative link) as regression examples.
+- Static latency is measured locally; hook durations (`0.05 ms`) are illustrative constants (`timing_provenance`), and simulated hook verdicts are derived projections of the static check rather than independent runtime evaluations.
+- Offline by default (`export_enabled: False`); `build_future_agi_payload()` returns a project-defined offline trace envelope intended for Future AGI integration (external platform ingestion compatibility is not yet independently verified) without mutating local verdicts or calling the network.
 
 ## Live 40-Case Benchmark (`live_corpus_40.json`, Python 3.12.10)
 

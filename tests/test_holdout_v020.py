@@ -16,7 +16,7 @@ from mcp_sec_coscientist.hypothesize import parse_safe_json
 
 class HoldoutTests(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(__version__, '0.2.0')
+        self.assertEqual(__version__, '0.3.0')
 
     def test_wilson(self):
         self.assertEqual(wilson_ci(0, 0), (None, None))

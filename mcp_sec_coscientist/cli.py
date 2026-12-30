@@ -21,8 +21,10 @@ def main(argv=None):
     analyze = commands.add_parser('analyze', help='Analyze an MCP JSON config or skill file offline')
     run = commands.add_parser('run', help='Score a JSON array of precomputed results')
     holdout = commands.add_parser('holdout-eval', help='Evaluate 30 offline cases with Wilson intervals')
-    for p in (bench, live, run, holdout):
+    replay = commands.add_parser('replay-eval', help='Export strict-allowlist offline trace replay spans')
+    for p in (bench, live, run, holdout, replay):
         p.add_argument('--out-dir', default='reports')
+    replay.add_argument('--case', action='append', default=None, help='Holdout case ID to replay (repeatable)')
     analyze.add_argument('target')
     analyze.add_argument('--format', choices=['text', 'json'], default='text')
     run.add_argument('target')
@@ -30,6 +32,11 @@ def main(argv=None):
     run.add_argument('--mode', choices=['offline', *PROVIDERS], default='offline')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'replay-eval':
+            from .reporter import write_replay
+            from .trace_replay import replay_evaluation
+            print(write_replay(args.out_dir, replay_evaluation(case_ids=args.case)))
+            return 0
         if args.command == 'holdout-eval':
             from .evaluate import holdout_evaluation
             from .reporter import write_holdout
@@ -94,5 +101,9 @@ def main(argv=None):
             print(json.dumps(summary if fmt == 'json' else sarif(rows, summary)))
         return int(not synthetic and any(row[2] for row in rows))
     except (ValueError, OSError, OverflowError):
-        print('Invalid results, path or report destination.', file=sys.stderr)
+        if args.command == 'replay-eval':
+            msg = 'Invalid replay case, corpus or report destination.'
+        else:
+            msg = 'Invalid results, path or report destination.'
+        print(msg, file=sys.stderr)
         return 2
