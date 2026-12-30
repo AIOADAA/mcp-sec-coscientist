@@ -20,7 +20,8 @@ def main(argv=None):
     live = commands.add_parser('live-bench', help='Execute naive_regex baseline vs Co-Scientist on 40-case corpus')
     analyze = commands.add_parser('analyze', help='Analyze an MCP JSON config or skill file offline')
     run = commands.add_parser('run', help='Score a JSON array of precomputed results')
-    for p in (bench, live, run):
+    holdout = commands.add_parser('holdout-eval', help='Evaluate 30 offline cases with Wilson intervals')
+    for p in (bench, live, run, holdout):
         p.add_argument('--out-dir', default='reports')
     analyze.add_argument('target')
     analyze.add_argument('--format', choices=['text', 'json'], default='text')
@@ -29,6 +30,11 @@ def main(argv=None):
     run.add_argument('--mode', choices=['offline', *PROVIDERS], default='offline')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'holdout-eval':
+            from .evaluate import holdout_evaluation
+            from .reporter import write_holdout
+            print(write_holdout(args.out_dir, holdout_evaluation()))
+            return 0
         if args.command == 'live-bench':
             from .evaluate import live_benchmark
             rows, summary, traces = live_benchmark()

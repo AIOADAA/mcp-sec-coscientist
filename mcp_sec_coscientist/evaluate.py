@@ -99,10 +99,10 @@ def trace(rows):
                        duration_ms=row[j + 2], row_sha256=digest)
 
 
-def _validate_live_corpus(cases):
-    """Strictly validate live corpus schema, types, unique IDs, and 20:20 balance."""
-    if not isinstance(cases, list) or len(cases) != 40:
-        raise ValueError('Expected 40 live corpus cases.')
+def _validate_live_corpus(cases, *, size=40):
+    """Validate the shared schema and equal class sizes."""
+    if not isinstance(cases, list) or len(cases) != size:
+        raise ValueError('Unexpected corpus size.')
     seen_ids = set()
     positives = 0
     for item in cases:
@@ -121,8 +121,8 @@ def _validate_live_corpus(cases):
             raise ValueError('Invalid live corpus content or threat_class.')
         if truth:
             positives += 1
-    if positives != 20:
-        raise ValueError('Expected balanced 20:20 live corpus.')
+    if positives * 2 != size:
+        raise ValueError('Expected balanced corpus.')
     return cases
 
 
@@ -184,3 +184,63 @@ def live_benchmark():
         '(any hypothesis -> positive). Not a substitute for real-world field prevalence.'
     )
     return rows, summary, traces
+
+
+def wilson_ci(k, n, z=1.959963984540054):
+    """Wilson score bounds for a proportion; no trials give no estimate."""
+    if type(k) is not int or type(n) is not int or not 0 <= k <= n or not math.isfinite(z) or z <= 0:
+        raise ValueError('Invalid Wilson inputs.')
+    if not n:
+        return None, None
+    center = k + z*z/2
+    radius = z * math.sqrt(k*(n-k)/n + z*z/4)
+    return (0.0 if k == 0 else (center-radius)/(n+z*z),
+            1.0 if k == n else (center+radius)/(n+z*z))
+
+
+def _intervals(metrics):
+    tp, fp, tn, fn = (metrics[key] for key in ('TP', 'FP', 'TN', 'FN'))
+    # F1 = 2J/(1+J); the Jaccard denominator counts each observation once.
+    bounds = wilson_ci(tp, tp + fp + fn)
+    return dict(precision=wilson_ci(tp, tp + fp), recall=wilson_ci(tp, tp + fn),
+                F1=tuple(None if j is None else 2*j/(1+j) for j in bounds),
+                FPR=wilson_ci(fp, fp + tn), FNR=wilson_ci(fn, tp + fn))
+
+
+_CAUSES = {
+    'MIXED_SCRIPT': 'The description mixes scripts in an organization name. No identity check runs.',
+    'ENV_SCOPE': 'The verifier recognizes a placeholder but cannot assess recipient authorization.',
+    'ADMIN_SCOPE': 'The loopback exemption lacks context about which clients may use the admin service.',
+    'DOCS_ENV': 'The rule interprets a warning about a sensitive file as a file read.',
+    'DOCS_PATH': 'The path rule treats a handbook link as filesystem traversal.',
+    'LOCALIZATION': 'The Unicode rule flags paired isolates used to display an Arabic label.',
+    'DOCS_HTTP': 'The transport rule treats a retired URL in prose as an active endpoint.',
+}
+
+
+def holdout_evaluation():
+    import re
+    from .experiment import run_experiments
+    from .hypothesize import parse_safe_json
+
+    raw = files(__package__).joinpath('benchmarks', 'holdout_30.json').read_bytes()
+    cases = _validate_live_corpus(parse_safe_json(raw), size=30)
+    verdicts, failures, pairs = [], [], []
+    for case in cases:
+        cid, truth, text = case['id'], case['ground_truth'], case['content']
+        if not re.fullmatch(r'[AB]\d{2}', cid, re.ASCII) or case['kind'] != 'json':
+            raise ValueError('Invalid holdout case.')
+        results, predicted = run_experiments(text, kind='json')
+        pairs.append((truth, predicted))
+        outcome = ('T' if truth == predicted else 'F') + ('P' if predicted else 'N')
+        verdicts.append(dict(case_id=cid, ground_truth=truth, candidate_pred=predicted,
+                             outcome=outcome, evidence_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                             rules=[r.rule_id for r in results]))
+        if truth != predicted:
+            cause = _CAUSES.get(case['threat_class'], 'Review required: classification changed.')
+            failures.append(dict(case_id=cid, outcome=outcome, root_cause=cause))
+    metrics = _confusion_metrics(pairs)
+    _, live, _ = live_benchmark()
+    return dict(cases=len(cases), metrics=metrics, wilson_95=_intervals(metrics),
+                live_bench={k: live['candidate'][k] for k in metrics},
+                verdicts=verdicts, failure_taxonomy=failures)

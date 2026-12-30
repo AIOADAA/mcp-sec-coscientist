@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 196" role="img" aria-labelledby="title desc">
+  <title id="title">Offline policy evaluation</title>
+  <desc id="desc">MCP configurations and skill files feed hypothesis generation, offline verification, evaluation and reports.</desc>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#1B4332"/></marker>
+  </defs>
+  <rect width="1120" height="196" fill="#F4F1EA"/>
+  <path d="M32 58H1088M32 164H1088" stroke="#D6CFC2"/>
+  <g font-family="Arial,sans-serif" text-anchor="middle" fill="#1B4332">
+    <g font-size="14" letter-spacing="2" font-weight="bold">
+      <text x="116" y="40">01 INPUT</text><text x="330" y="40">02 CANDIDATES</text>
+      <text x="550" y="40">03 VERIFICATION</text><text x="778" y="40">04 METRICS</text><text x="1000" y="40">05 REPORTS</text>
+    </g>
+    <g font-size="21" fill="#161616" font-weight="bold">
+      <text x="116" y="104">MCP Config</text><text x="330" y="104">Hypothesize</text>
+      <text x="550" y="104">Offline Experiment</text><text x="778" y="104">Evaluate</text><text x="1000" y="104">SARIF 2.1.0</text>
+    </g>
+    <g font-size="17">
+      <text x="116" y="134">SKILL.md</text><text x="330" y="134">Match patterns</text><text x="550" y="134">Check context</text>
+      <text x="778" y="134">Wilson 95% CI</text><text x="1000" y="134">Markdown / JSON</text>
+    </g>
+  </g>
+  <g stroke="#1B4332" stroke-width="2" marker-end="url(#tip)">
+    <path d="M195 108h45"/><path d="M409 108h32"/><path d="M656 108h37"/><path d="M864 108h40"/>
+  </g>
+</svg>

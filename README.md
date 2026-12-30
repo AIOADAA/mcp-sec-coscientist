@@ -1,8 +1,8 @@
-# mcp-sec-coscientist v0.1.0
+# mcp-sec-coscientist v0.2.0
 
-Zero-dependency scientific hypothesis-experiment-verification agent and paired evaluation harness for MCP configuration and AI skill policies (Python 3.11+, stdlib only, MIT).
+Check MCP configurations and `SKILL.md` policies offline, then measure how often the checks are right. Python 3.11+, standard library only, MIT.
 
-AI 에이전트 MCP 설정과 스킬 파일에 대해 **가설 수립(`hypothesize.py`) → 오프라인 격리 검증 실험(`experiment.py`) → 정량 평가(`evaluate.py`) → 재현 보고서(`SARIF 2.1.0` / `JSONL` / `Markdown`)** 루프를 실행하는 무의존성 과학 연구 에이전트입니다.
+![Architecture](docs/architecture.svg)
 
 ## Quickstart
 
@@ -10,6 +10,7 @@ AI 에이전트 MCP 설정과 스킬 파일에 대해 **가설 수립(`hypothesi
 python -m unittest discover -s tests -v
 python -m mcp_sec_coscientist doctor
 python -m mcp_sec_coscientist live-bench --out-dir reports
+python -m mcp_sec_coscientist holdout-eval --out-dir reports
 python -m mcp_sec_coscientist analyze .mcp.json --format json
 ```
 
@@ -28,6 +29,41 @@ python -m mcp_sec_coscientist analyze .mcp.json --format json
 | Median / p95 latency (ms) | 0.0139 / 0.0677 | N/A (ablation) | 0.0474 / 0.1083 | — |
 
 **Fairness & Limitations:** This is a synthetic 40-case benchmark designed to isolate known disambiguation and encoding behaviors; it is **not** a substitute for real-world field prevalence or runtime sandboxing. The `naive_regex` baseline scans raw text and misses `P09`, `P10`, and `P13` (structured JSON `command`+`args` separation and `Authorization: Bearer` header rule), while the Co-Scientist loop parses structured MCP fields (`mcpServers` + `servers`). The **Verify-Off** ablation row uses the exact same structured parser and hypothesis generator with the verification layer turned off, confirming that the verification stage eliminates all 13 candidate false positives (`FP 13 -> 0`, `FPR 0.6500 -> 0.0000`). The separate `benchmark` command checks metric math only using `corpus_40.json` (invented outcomes).
+
+## Holdout evaluation (`holdout-eval`)
+
+The v0.1.0 rules were frozen for 30 new synthetic MCP configurations: 15 policy violations and 15 benign controls. The cases were written with knowledge of the rules, so this is a separate regression set with no independent blinding. Positive labels include simulated attacks and local policy assumptions. For example, guest tools have no admin access, and the preview tool has no permission to receive finance variables.
+
+| Metric | Holdout | Wilson 95% CI |
+|---|---:|---:|
+| TP / FP / TN / FN | 11 / 4 / 11 / 4 | — |
+| Precision | 0.7333 | [0.4805, 0.8910] |
+| Recall | 0.7333 | [0.4805, 0.8910] |
+| F1 | 0.7333 | [0.5324, 0.8691] |
+| FPR | 0.2667 | [0.1090, 0.5195] |
+| FNR | 0.2667 | [0.1090, 0.5195] |
+
+Precision and recall are both 11/15. Each error rate is 4/15. F1 uses the monotone transform `2J/(1+J)` of the Wilson bounds for Jaccard similarity `J = TP/(TP+FP+FN) = 11/19`. Intervals illustrate sampling uncertainty under a binomial model; hand-selected examples cannot establish field accuracy.
+
+### Failure taxonomy
+
+| Outcome | Cases | Cause |
+|---|---|---|
+| FN | A02 | A mixed-script organization name needs an identity check. |
+| FN | A08 | The placeholder check cannot decide who may receive a variable. |
+| FN | A09, A15 | Loopback checks lack the access policy for local admin services. |
+| FP | B08 | A warning about a file was classified as a sensitive read. |
+| FP | B09 | A relative handbook link was classified as filesystem traversal. |
+| FP | B11 | Paired Unicode isolates for Arabic text triggered the direction-control rule. |
+| FP | B14 | A retired URL in documentation was treated as an active HTTP endpoint. |
+
+`holdout_eval.json` contains all verdicts and rule IDs. `holdout_eval.md` compares both corpora. `holdout_eval.sarif` records each classification error with a SHA-256 fingerprint of its input. All three files go to `--out-dir`.
+
+### Why this design / Where it breaks / Explicit limits
+
+- **Why this design:** Separating candidate generation from verification lets reviewers inspect which rule confirmed or dismissed each match. Both stages run locally.
+- **Where it breaks:** Text alone rarely establishes intent. Review documentation matches and local authorization decisions manually.
+- **Explicit limits:** The evaluator never starts servers, resolves hosts, expands environment variables or executes commands. Exact version pins do not prove artifact integrity. Once published, these cases are regression tests; use fresh cases to measure future generalization.
 
 ## Optional Aggregate-Only LLM Adapters (Nebius Token Factory / Upstage Solar)
 
