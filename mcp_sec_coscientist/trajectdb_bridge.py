@@ -30,6 +30,17 @@ _STAGE_KIND = {
     'hook_pre': 'GUARDRAIL',
     'hook_post': 'EVALUATOR',
 }
+_PERSISTED_ATTR_KEYS = (
+    'case_id',
+    'stage',
+    'threat_class',
+    'expected_decision',
+    'observed_decision',
+    'outcome',
+    'rule_ids',
+    'evidence_sha256',
+    'verdict_provenance',
+)
 
 
 def _build_queries(run_id: str) -> dict[str, str]:
@@ -84,6 +95,45 @@ def _build_forensics_queries(cases: list[dict]) -> dict[str, str]:
     if 'A08' in trace_map and 'B09' in trace_map:
         queries['diff_A08_vs_B09'] = f"DIFF TRAJECTORIES '{trace_map['A08']}' VS '{trace_map['B09']}'"
     return queries
+
+
+def _build_candidate_ablation(run_id: str, selected_cases: list[str]) -> tuple[list[dict], dict[str, str]]:
+    """Build opt-in `doc_link_exemption=True` candidate spans for B09 (FP) & A12 (TP)."""
+    if 'B09' not in selected_cases or 'A12' not in selected_cases:
+        return [], {}
+    cand_replay = replay_evaluation(case_ids=['B09', 'A12'], doc_link_exemption=True)
+    raw_spans = to_trajectdb_spans(cand_replay, run_id=run_id)
+    cand_agent = f'{AGENT_NAME}-cand-{run_id}'
+    cand_spans: list[dict] = []
+    for sp in raw_spans:
+        cid = sp['attributes']['case_id']
+        new_trace = _safe_trace_id(f'mcp-candidate-{run_id}-{cid}')
+        new_span_id = f'cand-{sp["span_id"]}'
+        new_parent = f'cand-{sp["parent_span_id"]}' if sp['parent_span_id'] else ''
+        cand_spans.append({
+            **sp,
+            'trace_id': new_trace,
+            'span_id': new_span_id,
+            'parent_span_id': new_parent,
+            'agent_name': cand_agent,
+            'attributes': {
+                **sp['attributes'],
+                'patch_ablation': 'doc_link_exemption',
+            },
+        })
+    queries = {
+        'show_tree_B09_candidate': f"SHOW TREE '{_safe_trace_id(f'mcp-candidate-{run_id}-B09')}'",
+        'show_tree_A12_candidate': f"SHOW TREE '{_safe_trace_id(f'mcp-candidate-{run_id}-A12')}'",
+        'diff_B09_before_after': (
+            f"DIFF TRAJECTORIES '{_safe_trace_id(f'mcp-replay-{run_id}-B09')}' "
+            f"VS '{_safe_trace_id(f'mcp-candidate-{run_id}-B09')}'"
+        ),
+        'diff_A12_before_after': (
+            f"DIFF TRAJECTORIES '{_safe_trace_id(f'mcp-replay-{run_id}-A12')}' "
+            f"VS '{_safe_trace_id(f'mcp-candidate-{run_id}-A12')}'"
+        ),
+    }
+    return cand_spans, queries
 
 
 def _validate_base_url(url: str) -> str:
@@ -271,6 +321,7 @@ def _extract_tree_forensics(resp: dict, expected_case_id: str) -> dict:
 
     paths: list[str] = []
     case_ids: set[str] = set()
+    persisted_spans: list[dict] = []
 
     def _walk(node: dict) -> None:
         if not isinstance(node, dict):
@@ -281,8 +332,15 @@ def _extract_tree_forensics(resp: dict, expected_case_id: str) -> dict:
         span = node.get('span')
         if isinstance(span, dict):
             attrs = span.get('attributes')
-            if isinstance(attrs, dict) and isinstance(attrs.get('case_id'), str):
-                case_ids.add(attrs['case_id'])
+            if isinstance(attrs, dict):
+                if isinstance(attrs.get('case_id'), str):
+                    case_ids.add(attrs['case_id'])
+                extracted_attrs = {k: attrs.get(k) for k in _PERSISTED_ATTR_KEYS if k in attrs}
+                persisted_spans.append({
+                    'name': str(span.get('name', '')),
+                    'status': str(span.get('status', '')),
+                    'attributes': extracted_attrs,
+                })
         children = node.get('children') or []
         if not isinstance(children, list):
             raise ValueError('Invalid SHOW TREE children.')
@@ -310,6 +368,7 @@ def _extract_tree_forensics(resp: dict, expected_case_id: str) -> dict:
         'critical_path_ms': round(float(crit_ms), 4),
         'total_duration_ms': round(float(tot_ms), 4),
         'materialized_paths': paths,
+        'persisted_spans': persisted_spans,
         'normalized_trace_id': str(detail.get('trace_id', '')),
         'text': str(resp.get('text', ''))[:2000],
     }
@@ -396,6 +455,54 @@ def _reconcile(spans: list[dict], results: dict, forensics: dict | None = None) 
                 d_reg['ops'] == ['CHANGED', 'CHANGED', 'CHANGED']
                 and d_err['ops'] == ['SAME', 'SAME', 'SAME']
             )
+        if 'show_tree_A08' in forensics and 'show_tree_B09' in forensics:
+            local_static = {
+                s['attributes']['case_id']: s['attributes']
+                for s in spans
+                if s['name'] == 'mcp.static_check'
+            }
+
+            def _static_attrs_match(tree_key: str, cid: str) -> bool:
+                persisted = [
+                    ps['attributes']
+                    for ps in forensics[tree_key].get('persisted_spans', [])
+                    if ps.get('name') == 'mcp.static_check'
+                ]
+                if len(persisted) != 1 or cid not in local_static:
+                    return False
+                got, exp = persisted[0], local_static[cid]
+                return all(got.get(k) == exp.get(k) for k in _PERSISTED_ATTR_KEYS)
+
+            checks['persisted_attributes'] = (
+                _static_attrs_match('show_tree_A08', 'A08')
+                and _static_attrs_match('show_tree_B09', 'B09')
+            )
+        if all(
+            k in forensics
+            for k in (
+                'show_tree_B09_candidate',
+                'show_tree_A12_candidate',
+                'diff_B09_before_after',
+                'diff_A12_before_after',
+            )
+        ):
+            tb = forensics['show_tree_B09_candidate']
+            ta = forensics['show_tree_A12_candidate']
+            b_static = [ps['attributes'] for ps in tb.get('persisted_spans', []) if ps.get('name') == 'mcp.static_check']
+            a_static = [ps['attributes'] for ps in ta.get('persisted_spans', []) if ps.get('name') == 'mcp.static_check']
+            checks['candidate_patch_ablation'] = (
+                forensics['diff_B09_before_after']['ops'] == ['CHANGED', 'CHANGED', 'CHANGED']
+                and forensics['diff_A12_before_after']['ops'] == ['SAME', 'SAME', 'SAME']
+                and tb['error_count'] == 0
+                and ta['error_count'] == 0
+                and len(b_static) == 1
+                and b_static[0].get('outcome') == 'TN'
+                and b_static[0].get('observed_decision') == 'ALLOW'
+                and len(a_static) == 1
+                and a_static[0].get('outcome') == 'TP'
+                and a_static[0].get('observed_decision') == 'FLAG'
+                and a_static[0].get('rule_ids') == 'path.traversal'
+            )
     return {
         'passed': all(checks.values()),
         'checks': checks,
@@ -472,6 +579,18 @@ def run_trajectdb_eval(
     false_alarm_rate = round(fp / (tn + fp), 4) if (tn + fp) else None
     cases = _summarize_cases(replay, run_id=run_id)
     forensics_queries = _build_forensics_queries(cases)
+    cand_spans, cand_queries = _build_candidate_ablation(run_id, replay['selected_cases'])
+    forensics_queries.update(cand_queries)
+
+    candidate_summary = {
+        'enabled': bool(cand_spans),
+        'patch_name': 'doc_link_exemption',
+        'spans_ingested': len(cand_spans),
+        'b09_before_outcome': 'FP' if 'B09' in replay['selected_cases'] else None,
+        'b09_after_outcome': 'TN' if cand_spans else None,
+        'a12_before_outcome': 'TP' if 'A12' in replay['selected_cases'] else None,
+        'a12_after_outcome': 'TP' if cand_spans else None,
+    }
 
     report = {
         'schema': TRAJECTDB_SCHEMA,
@@ -513,6 +632,7 @@ def run_trajectdb_eval(
         'db_mismatches': None,
         'live_query_results': {},
         'forensics': {},
+        'candidate_ablation': candidate_summary,
     }
 
     if trajectdb_url:
@@ -520,7 +640,13 @@ def run_trajectdb_eval(
         client = TrajectDBHttpClient(trajectdb_url, api_key=token)
         report['network_called'] = True
         client.ingest_spans(tdb_spans)
-        report['live_ingest'] = {'submitted_spans': len(tdb_spans), 'http_completed': True}
+        if cand_spans:
+            client.ingest_spans(cand_spans)
+        report['live_ingest'] = {
+            'submitted_spans': len(tdb_spans),
+            'candidate_spans': len(cand_spans),
+            'http_completed': True,
+        }
         for qname, sql in queries.items():
             rows = _extract_rows(client.query(sql))
             report['live_query_results'][qname] = {'sql': sql, 'rows': rows, 'row_count': len(rows)}
@@ -584,6 +710,15 @@ def write_trajectdb_report(out_dir: str | Path, report: dict) -> Path:
                 note = ' (offline preview)'
             lines.append(f'### `{fname}`{note}')
             lines.append(f'```sql\n{sql}\n```')
+    ablation = report.get('candidate_ablation') or {}
+    if ablation.get('enabled'):
+        lines.extend([
+            '',
+            '## Same-Case Before/After Patch Ablation (`doc_link_exemption`)',
+            '',
+            f"- `B09` (handbook Markdown link): `{ablation['b09_before_outcome']} -> {ablation['b09_after_outcome']}` (`ERROR -> OK`)",
+            f"- `A12` (args path traversal attack): `{ablation['a12_before_outcome']} -> {ablation['a12_after_outcome']}` (`OK -> OK`, zero FN regression)",
+        ])
     out_path = Path(out_dir)
     _write_files(out_path, {
         'trajectdb_report.json': json.dumps(report, ensure_ascii=False, indent=2),

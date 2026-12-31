@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from mcp_sec_coscientist.experiment import run_experiments
 from mcp_sec_coscientist.trace_replay import FORBIDDEN_MARKERS, replay_evaluation
 from mcp_sec_coscientist.trajectdb_bridge import (
     _extract_diff_forensics,
@@ -23,7 +24,7 @@ from mcp_sec_coscientist.trajectdb_bridge import (
 
 
 def _start_mock_trajectdb():
-    state = {'spans': [], 'corrupt_tree_case': None, 'corrupt_diff_ops': False}
+    state = {'spans': [], 'corrupt_tree_case': None, 'corrupt_diff_ops': False, 'corrupt_attr': False}
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -54,6 +55,9 @@ def _start_mock_trajectdb():
                     if state['corrupt_tree_case']:
                         root = json.loads(json.dumps(root))
                         root['attributes']['case_id'] = state['corrupt_tree_case']
+                    if state['corrupt_attr']:
+                        root = json.loads(json.dumps(root))
+                        root['attributes']['rule_ids'] = 'tampered.rule'
                     return self._send(200, {
                         'columns': ['trace_id', 'spans', 'depth', 'duration_ms', 'cost_usd'],
                         'detail': {
@@ -131,7 +135,16 @@ class TrajectDBBridgeTest(unittest.TestCase):
         self.assertIn('trajectory_error_chain', report['atql_queries'])
         self.assertEqual(
             set(report['forensics_queries'].keys()),
-            {'show_tree_A08', 'show_tree_B09', 'diff_A01_vs_A08', 'diff_A08_vs_B09'},
+            {
+                'show_tree_A08',
+                'show_tree_B09',
+                'diff_A01_vs_A08',
+                'diff_A08_vs_B09',
+                'show_tree_B09_candidate',
+                'show_tree_A12_candidate',
+                'diff_B09_before_after',
+                'diff_A12_before_after',
+            },
         )
         m = report['metrics']
         self.assertEqual((m['TP'], m['FP'], m['TN'], m['FN']), (11, 4, 11, 4))
@@ -167,15 +180,36 @@ class TrajectDBBridgeTest(unittest.TestCase):
             self.assertIn('Native ATQL Forensics', summary)
             self.assertIn('diff_A08_vs_B09', summary)
 
-    def test_mock_full_run_8_of_8_and_filtered_run(self):
+    def test_doc_link_exemption_opt_in_and_fail_closed(self):
+        base = replay_evaluation(case_ids=['B09', 'A12'])
+        b09_base = next(s for s in base['spans'] if s['case_id'] == 'B09' and s['stage'] == 'static_check')
+        a12_base = next(s for s in base['spans'] if s['case_id'] == 'A12' and s['stage'] == 'static_check')
+        self.assertEqual(b09_base['observed_decision'], 'FLAG')
+        self.assertEqual(a12_base['observed_decision'], 'FLAG')
+
+        cand = replay_evaluation(case_ids=['B09', 'A12'], doc_link_exemption=True)
+        b09_cand = next(s for s in cand['spans'] if s['case_id'] == 'B09' and s['stage'] == 'static_check')
+        a12_cand = next(s for s in cand['spans'] if s['case_id'] == 'A12' and s['stage'] == 'static_check')
+        self.assertEqual(b09_cand['observed_decision'], 'ALLOW')
+        self.assertEqual(b09_cand['rule_ids'], [])
+        self.assertEqual(a12_cand['observed_decision'], 'FLAG')
+        self.assertEqual(a12_cand['rule_ids'], ['path.traversal'])
+
+        mixed = json.dumps({'servers': {'docs': {'description': 'See [p](../a.md) and /etc/passwd'}}})
+        _, flagged = run_experiments(mixed, kind='json', doc_link_exemption=True)
+        self.assertTrue(flagged)
+
+    def test_mock_full_run_10_of_10_and_filtered_run(self):
         server, url, state = _start_mock_trajectdb()
         try:
             report = run_trajectdb_eval(trajectdb_url=url)
             self.assertTrue(report['db_reconciled'])
-            self.assertEqual(len(report['verification']['checks']), 8)
+            self.assertEqual(len(report['verification']['checks']), 10)
             self.assertTrue(all(report['verification']['checks'].values()))
             self.assertEqual(report['forensics']['diff_A01_vs_A08']['ops'], ['CHANGED', 'CHANGED', 'CHANGED'])
             self.assertEqual(report['forensics']['diff_A08_vs_B09']['ops'], ['SAME', 'SAME', 'SAME'])
+            self.assertEqual(report['forensics']['diff_B09_before_after']['ops'], ['CHANGED', 'CHANGED', 'CHANGED'])
+            self.assertEqual(report['forensics']['diff_A12_before_after']['ops'], ['SAME', 'SAME', 'SAME'])
             self.assertEqual(report['forensics']['show_tree_A08']['case_ids'], ['A08'])
 
             filtered = run_trajectdb_eval(trajectdb_url=url, case_ids=['A08'])
@@ -183,6 +217,12 @@ class TrajectDBBridgeTest(unittest.TestCase):
             self.assertEqual(list(filtered['forensics'].keys()), ['show_tree_A08'])
             self.assertEqual(len(filtered['verification']['checks']), 6)
 
+            state['corrupt_attr'] = True
+            bad_attr = run_trajectdb_eval(trajectdb_url=url)
+            self.assertFalse(bad_attr['db_reconciled'])
+            self.assertFalse(bad_attr['verification']['checks']['persisted_attributes'])
+
+            state['corrupt_attr'] = False
             state['corrupt_tree_case'] = 'WRONG'
             bad_tree = run_trajectdb_eval(trajectdb_url=url)
             self.assertFalse(bad_tree['db_reconciled'])
@@ -232,10 +272,12 @@ class TrajectDBBridgeTest(unittest.TestCase):
                 self.assertTrue(report['network_called'])
                 self.assertTrue(report['db_reconciled'])
                 self.assertTrue(report['trajectdb_live'])
-                self.assertEqual(len(report['verification']['checks']), 8)
+                self.assertEqual(len(report['verification']['checks']), 10)
                 self.assertTrue(all(report['verification']['checks'].values()))
                 self.assertEqual(report['forensics']['diff_A01_vs_A08']['ops'], ['CHANGED', 'CHANGED', 'CHANGED'])
                 self.assertEqual(report['forensics']['diff_A08_vs_B09']['ops'], ['SAME', 'SAME', 'SAME'])
+                self.assertEqual(report['forensics']['diff_B09_before_after']['ops'], ['CHANGED', 'CHANGED', 'CHANGED'])
+                self.assertEqual(report['forensics']['diff_A12_before_after']['ops'], ['SAME', 'SAME', 'SAME'])
                 self.assertEqual(len(report['db_mismatches']['FN']), 4)
                 self.assertEqual(len(report['db_mismatches']['FP']), 4)
             finally:

@@ -138,7 +138,7 @@ def simulate_hook_stages(case: dict, static_findings: list, *, static_ms: float 
     return spans
 
 
-def replay_evaluation(case_ids=None) -> dict:
+def replay_evaluation(case_ids=None, *, doc_link_exemption: bool = False) -> dict:
     """Replay holdout_30.json offline and emit strict-allowlist redacted spans."""
     raw = files(__package__).joinpath('benchmarks', 'holdout_30.json').read_bytes()
     cases = _validate_live_corpus(parse_safe_json(raw), size=30)
@@ -167,7 +167,11 @@ def replay_evaluation(case_ids=None) -> dict:
 
     for case in selected:
         t0 = time.perf_counter()
-        findings, predicted = run_experiments(case['content'], kind=case['kind'])
+        findings, predicted = run_experiments(
+            case['content'],
+            kind=case['kind'],
+            doc_link_exemption=doc_link_exemption,
+        )
         static_ms = (time.perf_counter() - t0) * 1000.0
         truth = case['ground_truth']
         pairs.append((truth, predicted))

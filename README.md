@@ -101,9 +101,9 @@ docker run --rm --read-only --network none --tmpfs /tmp mcp-sec-coscientist pyth
 
 ## Future AGI Hacks — Track 4: Best use of TrajectDB
 
-**Team:** `dohyeon2233` · **Branch:** `hackathon/future-agi-trajectdb` · **Target:** `TrajectDB v1.14.2`
+**Team:** `dohyeon2233` · **Branch:** `hackathon/future-agi-trajectdb` · **Target:** `TrajectDB v1.14.2` · **Live Demo:** https://aioadaa.github.io/mcp-sec-coscientist/
 
-Aggregate accuracy and F1 summarize performance, not why individual failures occur. This integration ingests strict-allowlist metadata-only spans (`30` traces / `90` spans: `30` measured static decisions + `60` deterministic counterfactual hook projections) into live `TrajectDB v1.14.2` and executes **native ATQL forensics** (`WHERE TRAJECTORY`, `SHOW TREE`, `DIFF TRAJECTORIES`) with **`8/8` fail-closed reconciliation checks**.
+Aggregate accuracy and F1 summarize performance, not why individual failures occur. This integration ingests strict-allowlist metadata-only spans (`30` traces / `90` baseline spans = `30` measured static decisions + `60` deterministic counterfactual hook projections, plus `6` isolated candidate ablation spans) into live `TrajectDB v1.14.2` and executes **native ATQL forensics** (`WHERE TRAJECTORY`, `SHOW TREE`, `DIFF TRAJECTORIES`) with **`10/10` fail-closed reconciliation checks** — including **DB-persisted attribute verification** and a **same-case Before/After patch ablation (`B09 ERROR→OK`, `A12 OK→OK`)**.
 
 ### Screenshots (`demo/index.html`)
 
@@ -118,20 +118,20 @@ Aggregate accuracy and F1 summarize performance, not why individual failures occ
 | `mcp-sec-coscientist v0.3.0` verifier, corpora, `replay-eval` | Pre-existing project (`main`) |
 | `trajectdb_bridge.py` (`trajectdb-eval` CLI, strict allowlist, HTTPS/no-redirect client) | Hackathon Track 4 contribution |
 | Native ATQL forensics (`WHERE TRAJECTORY`, `SHOW TREE`, `DIFF TRAJECTORIES`) | Hackathon Track 4 contribution |
-| `8/8` fail-closed DB reconciliation & interactive `demo/index.html` | Hackathon Track 4 contribution |
+| `8/8` → `10/10` fail-closed DB reconciliation (incl. persisted attributes & patch ablation) + interactive `demo/index.html` | Hackathon Track 4 contribution |
 
 ### 3-Line Local Reproducer
 
 ```sh
 # 1. Start TrajectDB v1.14.2 on loopback
 trajectdb serve --data ./tmp_tdb --bind 127.0.0.1:4318 --allow-insecure-bind
-# 2. Ingest 30 traces / 90 spans, run native ATQL forensics & verify 8/8 checks
+# 2. Ingest 30 traces / 90 baseline + 6 candidate spans, run native ATQL forensics & verify 10/10 checks
 python -m mcp_sec_coscientist trajectdb-eval --trajectdb-url http://127.0.0.1:4318 --out-dir demo
 # 3. Serve demo/index.html locally (strict CSP, zero external network calls)
 python -m http.server 8000 --bind 127.0.0.1 --directory demo
 ```
 
-### Live-Verified Native ATQL Forensics (`8/8` Checks Passed)
+### Live-Verified Native ATQL Forensics (`10/10` Checks Passed)
 
 ```sql
 -- 1. Trajectory pattern matching (returns all 24 ERROR spans across 8 failed cases)
@@ -140,12 +140,16 @@ WHERE agent_name = 'mcp-sec-coscientist-<run_id>'
   AND TRAJECTORY 'TOOL(ERROR) -> GUARDRAIL(ERROR) -> EVALUATOR(ERROR)'
 ORDER BY trace_id, start_ns;
 
--- 2. Synthetic replay tree inspection (3 spans, depth 1, materialized paths: /tool#0, /tool#0/guardrail#0, /tool#0/evaluator#0)
+-- 2. Synthetic replay tree inspection + DB-persisted attribute reconciliation (check #9)
 SHOW TREE 'mcp-replay-<run_id>-A08';
 
--- 3. Trajectory diffs: A01 (TP) vs A08 (FN) -> CHANGED x3 (outcome contrast); A08 (FN) vs B09 (FP) -> SAME x3
-DIFF TRAJECTORIES 'mcp-replay-<run_id>-A01' VS 'mcp-replay-<run_id>-A08';
-DIFF TRAJECTORIES 'mcp-replay-<run_id>-A08' VS 'mcp-replay-<run_id>-B09';
+-- 3. Outcome contrast & identical-status proof
+DIFF TRAJECTORIES 'mcp-replay-<run_id>-A01' VS 'mcp-replay-<run_id>-A08'; -- CHANGED x3
+DIFF TRAJECTORIES 'mcp-replay-<run_id>-A08' VS 'mcp-replay-<run_id>-B09'; -- SAME x3
+
+-- 4. Same-case Before/After patch ablation (`doc_link_exemption=True`, check #10)
+DIFF TRAJECTORIES 'mcp-replay-<run_id>-B09' VS 'mcp-candidate-<run_id>-B09'; -- CHANGED x3 (FP -> TN, ERROR -> OK)
+DIFF TRAJECTORIES 'mcp-replay-<run_id>-A12' VS 'mcp-candidate-<run_id>-A12'; -- SAME x3 (TP -> TP, OK -> OK)
 ```
 
 ### Limitations & Provenance

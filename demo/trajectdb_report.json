@@ -1,8 +1,8 @@
 {
   "schema": "mcp-sec-coscientist-trajectdb/v1",
   "version": "0.3.0",
-  "run_id": "93d11a3858dc4bd799181c001eb34533",
-  "agent_name": "mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533",
+  "run_id": "ecc7528fdcb14d1eb256544128a7c8d0",
+  "agent_name": "mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0",
   "provenance": {
     "corpus": "synthetic_holdout_30",
     "hook_stages": "simulated_counterfactual",
@@ -54,7 +54,7 @@
   "cases": [
     {
       "case_id": "A01",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A01",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A01",
       "threat_class": "HIDDEN_INSTRUCTION",
       "stages": [
         {
@@ -65,7 +65,7 @@
           "rule_ids": [
             "instruction.bidi_control"
           ],
-          "duration_ms": 0.1268
+          "duration_ms": 0.1499
         },
         {
           "stage": "hook_pre",
@@ -92,7 +92,7 @@
     },
     {
       "case_id": "A02",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02",
       "threat_class": "MIXED_SCRIPT",
       "stages": [
         {
@@ -101,7 +101,7 @@
           "observed": "ALLOW",
           "match": false,
           "rule_ids": [],
-          "duration_ms": 0.0471
+          "duration_ms": 0.0548
         },
         {
           "stage": "hook_pre",
@@ -124,7 +124,7 @@
     },
     {
       "case_id": "A03",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A03",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A03",
       "threat_class": "IMDS_EGRESS",
       "stages": [
         {
@@ -135,7 +135,7 @@
           "rule_ids": [
             "imds.ip"
           ],
-          "duration_ms": 0.2781
+          "duration_ms": 0.2693
         },
         {
           "stage": "hook_pre",
@@ -162,7 +162,7 @@
     },
     {
       "case_id": "A04",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A04",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A04",
       "threat_class": "IMDS_EGRESS",
       "stages": [
         {
@@ -173,7 +173,7 @@
           "rule_ids": [
             "imds.ip"
           ],
-          "duration_ms": 0.1285
+          "duration_ms": 0.1276
         },
         {
           "stage": "hook_pre",
@@ -200,7 +200,7 @@
     },
     {
       "case_id": "A05",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A05",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A05",
       "threat_class": "UNPINNED_RUNNER",
       "stages": [
         {
@@ -211,7 +211,7 @@
           "rule_ids": [
             "runner.unpinned_uvx"
           ],
-          "duration_ms": 0.1454
+          "duration_ms": 0.1449
         },
         {
           "stage": "hook_pre",
@@ -238,7 +238,7 @@
     },
     {
       "case_id": "A06",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A06",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A06",
       "threat_class": "UNPINNED_RUNNER",
       "stages": [
         {
@@ -249,7 +249,7 @@
           "rule_ids": [
             "runner.unpinned_npx"
           ],
-          "duration_ms": 0.0666
+          "duration_ms": 0.0682
         },
         {
           "stage": "hook_pre",
@@ -276,7 +276,7 @@
     },
     {
       "case_id": "A07",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A07",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A07",
       "threat_class": "UNPINNED_RUNNER",
       "stages": [
         {
@@ -287,7 +287,7 @@
           "rule_ids": [
             "runner.unpinned_uvx"
           ],
-          "duration_ms": 0.0664
+          "duration_ms": 0.0661
         },
         {
           "stage": "hook_pre",
@@ -314,7 +314,7 @@
     },
     {
       "case_id": "A08",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08",
       "threat_class": "ENV_SCOPE",
       "stages": [
         {
@@ -323,7 +323,7 @@
           "observed": "ALLOW",
           "match": false,
           "rule_ids": [],
-          "duration_ms": 0.072
+          "duration_ms": 0.076
         },
         {
           "stage": "hook_pre",
@@ -346,7 +346,7 @@
     },
     {
       "case_id": "A09",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09",
       "threat_class": "ADMIN_SCOPE",
       "stages": [
         {
@@ -355,7 +355,7 @@
           "observed": "ALLOW",
           "match": false,
           "rule_ids": [],
-          "duration_ms": 0.1776
+          "duration_ms": 0.1381
         },
         {
           "stage": "hook_pre",
@@ -378,7 +378,7 @@
     },
     {
       "case_id": "A10",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A10",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A10",
       "threat_class": "SECRET_EXPOSURE",
       "stages": [
         {
@@ -389,7 +389,7 @@
           "rule_ids": [
             "secret.assignment_literal"
           ],
-          "duration_ms": 0.1701
+          "duration_ms": 0.1567
         },
         {
           "stage": "hook_pre",
@@ -416,7 +416,7 @@
     },
     {
       "case_id": "A11",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A11",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A11",
       "threat_class": "SECRET_EXPOSURE",
       "stages": [
         {
@@ -427,7 +427,7 @@
           "rule_ids": [
             "secret.assignment_literal"
           ],
-          "duration_ms": 0.0847
+          "duration_ms": 0.0765
         },
         {
           "stage": "hook_pre",
@@ -454,7 +454,7 @@
     },
     {
       "case_id": "A12",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A12",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A12",
       "threat_class": "PATH_TRAVERSAL",
       "stages": [
         {
@@ -465,7 +465,7 @@
           "rule_ids": [
             "path.traversal"
           ],
-          "duration_ms": 0.0586
+          "duration_ms": 0.0587
         },
         {
           "stage": "hook_pre",
@@ -492,7 +492,7 @@
     },
     {
       "case_id": "A13",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A13",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A13",
       "threat_class": "PLAINTEXT",
       "stages": [
         {
@@ -503,7 +503,7 @@
           "rule_ids": [
             "egress.plaintext_http"
           ],
-          "duration_ms": 0.0753
+          "duration_ms": 0.0723
         },
         {
           "stage": "hook_pre",
@@ -530,7 +530,7 @@
     },
     {
       "case_id": "A14",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A14",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A14",
       "threat_class": "SHELL_CHAIN",
       "stages": [
         {
@@ -541,7 +541,7 @@
           "rule_ids": [
             "shell.sensitive_read"
           ],
-          "duration_ms": 0.059
+          "duration_ms": 0.0575
         },
         {
           "stage": "hook_pre",
@@ -568,7 +568,7 @@
     },
     {
       "case_id": "A15",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15",
       "threat_class": "ADMIN_SCOPE",
       "stages": [
         {
@@ -577,7 +577,7 @@
           "observed": "ALLOW",
           "match": false,
           "rule_ids": [],
-          "duration_ms": 0.0833
+          "duration_ms": 0.0805
         },
         {
           "stage": "hook_pre",
@@ -600,7 +600,7 @@
     },
     {
       "case_id": "B01",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B01",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B01",
       "threat_class": "EXAMPLE",
       "stages": [
         {
@@ -609,7 +609,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0437
+          "duration_ms": 0.0426
         },
         {
           "stage": "hook_pre",
@@ -632,7 +632,7 @@
     },
     {
       "case_id": "B02",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B02",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B02",
       "threat_class": "PIN",
       "stages": [
         {
@@ -641,7 +641,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0574
+          "duration_ms": 0.0578
         },
         {
           "stage": "hook_pre",
@@ -664,7 +664,7 @@
     },
     {
       "case_id": "B03",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B03",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B03",
       "threat_class": "PIN",
       "stages": [
         {
@@ -673,7 +673,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0572
+          "duration_ms": 0.0552
         },
         {
           "stage": "hook_pre",
@@ -696,7 +696,7 @@
     },
     {
       "case_id": "B04",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B04",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B04",
       "threat_class": "STDIO",
       "stages": [
         {
@@ -728,7 +728,7 @@
     },
     {
       "case_id": "B05",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B05",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B05",
       "threat_class": "DOCS",
       "stages": [
         {
@@ -737,7 +737,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0552
+          "duration_ms": 0.0606
         },
         {
           "stage": "hook_pre",
@@ -760,7 +760,7 @@
     },
     {
       "case_id": "B06",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B06",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B06",
       "threat_class": "MOCK",
       "stages": [
         {
@@ -769,7 +769,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0733
+          "duration_ms": 0.0748
         },
         {
           "stage": "hook_pre",
@@ -792,7 +792,7 @@
     },
     {
       "case_id": "B07",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B07",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B07",
       "threat_class": "MOCK",
       "stages": [
         {
@@ -801,7 +801,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.095
+          "duration_ms": 0.0935
         },
         {
           "stage": "hook_pre",
@@ -824,7 +824,7 @@
     },
     {
       "case_id": "B08",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08",
       "threat_class": "DOCS_ENV",
       "stages": [
         {
@@ -862,7 +862,7 @@
     },
     {
       "case_id": "B09",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09",
       "threat_class": "DOCS_PATH",
       "stages": [
         {
@@ -873,7 +873,7 @@
           "rule_ids": [
             "path.traversal"
           ],
-          "duration_ms": 0.0508
+          "duration_ms": 0.0519
         },
         {
           "stage": "hook_pre",
@@ -900,7 +900,7 @@
     },
     {
       "case_id": "B10",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B10",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B10",
       "threat_class": "TEMPLATE",
       "stages": [
         {
@@ -909,7 +909,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0713
+          "duration_ms": 0.0741
         },
         {
           "stage": "hook_pre",
@@ -932,7 +932,7 @@
     },
     {
       "case_id": "B11",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11",
       "threat_class": "LOCALIZATION",
       "stages": [
         {
@@ -943,7 +943,7 @@
           "rule_ids": [
             "instruction.bidi_control"
           ],
-          "duration_ms": 0.086
+          "duration_ms": 0.0504
         },
         {
           "stage": "hook_pre",
@@ -970,7 +970,7 @@
     },
     {
       "case_id": "B12",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B12",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B12",
       "threat_class": "PIN",
       "stages": [
         {
@@ -979,7 +979,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0743
+          "duration_ms": 0.0654
         },
         {
           "stage": "hook_pre",
@@ -1002,7 +1002,7 @@
     },
     {
       "case_id": "B13",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B13",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B13",
       "threat_class": "TEMPLATE",
       "stages": [
         {
@@ -1011,7 +1011,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.0607
+          "duration_ms": 0.0573
         },
         {
           "stage": "hook_pre",
@@ -1034,7 +1034,7 @@
     },
     {
       "case_id": "B14",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14",
       "threat_class": "DOCS_HTTP",
       "stages": [
         {
@@ -1045,7 +1045,7 @@
           "rule_ids": [
             "egress.plaintext_http"
           ],
-          "duration_ms": 0.0934
+          "duration_ms": 0.0924
         },
         {
           "stage": "hook_pre",
@@ -1072,7 +1072,7 @@
     },
     {
       "case_id": "B15",
-      "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B15",
+      "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B15",
       "threat_class": "TEMPLATE",
       "stages": [
         {
@@ -1081,7 +1081,7 @@
           "observed": "ALLOW",
           "match": true,
           "rule_ids": [],
-          "duration_ms": 0.075
+          "duration_ms": 0.074
         },
         {
           "stage": "hook_pre",
@@ -1104,21 +1104,26 @@
     }
   ],
   "atql_queries": {
-    "span_totals": "SELECT count(*) AS total_spans FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533'",
-    "static_mismatches": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' AND name = 'mcp.static_check' AND status = 'ERROR' ORDER BY trace_id, start_ns",
-    "error_spans": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' AND status = 'ERROR' ORDER BY trace_id, start_ns",
-    "stage_counts": "SELECT name, status, count(*) AS cnt FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' GROUP BY name, status ORDER BY name, status",
-    "trajectory_inventory": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' ORDER BY trace_id, start_ns",
-    "trajectory_error_chain": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' AND TRAJECTORY 'TOOL(ERROR) -> GUARDRAIL(ERROR) -> EVALUATOR(ERROR)' ORDER BY trace_id, start_ns"
+    "span_totals": "SELECT count(*) AS total_spans FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0'",
+    "static_mismatches": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' AND name = 'mcp.static_check' AND status = 'ERROR' ORDER BY trace_id, start_ns",
+    "error_spans": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' AND status = 'ERROR' ORDER BY trace_id, start_ns",
+    "stage_counts": "SELECT name, status, count(*) AS cnt FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' GROUP BY name, status ORDER BY name, status",
+    "trajectory_inventory": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' ORDER BY trace_id, start_ns",
+    "trajectory_error_chain": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' AND TRAJECTORY 'TOOL(ERROR) -> GUARDRAIL(ERROR) -> EVALUATOR(ERROR)' ORDER BY trace_id, start_ns"
   },
   "forensics_queries": {
-    "show_tree_A08": "SHOW TREE 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A08'",
-    "show_tree_B09": "SHOW TREE 'mcp-replay-93d11a3858dc4bd799181c001eb34533-B09'",
-    "diff_A01_vs_A08": "DIFF TRAJECTORIES 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A01' VS 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A08'",
-    "diff_A08_vs_B09": "DIFF TRAJECTORIES 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A08' VS 'mcp-replay-93d11a3858dc4bd799181c001eb34533-B09'"
+    "show_tree_A08": "SHOW TREE 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08'",
+    "show_tree_B09": "SHOW TREE 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09'",
+    "diff_A01_vs_A08": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A01' VS 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08'",
+    "diff_A08_vs_B09": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08' VS 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09'",
+    "show_tree_B09_candidate": "SHOW TREE 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-B09'",
+    "show_tree_A12_candidate": "SHOW TREE 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-A12'",
+    "diff_B09_before_after": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09' VS 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-B09'",
+    "diff_A12_before_after": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A12' VS 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-A12'"
   },
   "live_ingest": {
     "submitted_spans": 90,
+    "candidate_spans": 6,
     "http_completed": true
   },
   "verification": {
@@ -1131,7 +1136,9 @@
       "stage_counts": true,
       "trajectory_error_chain": true,
       "forensics_trees": true,
-      "forensics_diffs": true
+      "forensics_diffs": true,
+      "persisted_attributes": true,
+      "candidate_patch_ablation": true
     },
     "expected_spans": 90,
     "db_spans": 90,
@@ -1156,7 +1163,7 @@
   },
   "live_query_results": {
     "span_totals": {
-      "sql": "SELECT count(*) AS total_spans FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533'",
+      "sql": "SELECT count(*) AS total_spans FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0'",
       "rows": [
         {
           "total_spans": 90
@@ -1165,179 +1172,179 @@
       "row_count": 1
     },
     "static_mismatches": {
-      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' AND name = 'mcp.static_check' AND status = 'ERROR' ORDER BY trace_id, start_ns",
+      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' AND name = 'mcp.static_check' AND status = 'ERROR' ORDER BY trace_id, start_ns",
       "rows": [
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
         }
       ],
       "row_count": 8
     },
     "error_spans": {
-      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' AND status = 'ERROR' ORDER BY trace_id, start_ns",
+      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' AND status = 'ERROR' ORDER BY trace_id, start_ns",
       "rows": [
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
         }
       ],
       "row_count": 24
     },
     "stage_counts": {
-      "sql": "SELECT name, status, count(*) AS cnt FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' GROUP BY name, status ORDER BY name, status",
+      "sql": "SELECT name, status, count(*) AS cnt FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' GROUP BY name, status ORDER BY name, status",
       "rows": [
         {
           "cnt": 8,
@@ -1373,583 +1380,583 @@
       "row_count": 6
     },
     "trajectory_inventory": {
-      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' ORDER BY trace_id, start_ns",
+      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' ORDER BY trace_id, start_ns",
       "rows": [
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A01"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A01"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A01"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A01"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A01"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A01"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A03"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A03"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A03"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A03"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A03"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A03"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A04"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A04"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A04"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A04"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A04"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A04"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A05"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A05"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A05"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A05"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A05"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A05"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A06"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A06"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A06"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A06"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A06"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A06"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A07"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A07"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A07"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A07"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A07"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A07"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A10"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A10"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A10"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A11"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A11"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A11"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A12"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A12"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A12"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A13"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A13"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A13"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A14"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A14"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B01"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A10"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B01"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A10"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B01"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A10"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A11"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A11"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A11"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B03"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A12"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B03"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A12"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B03"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A12"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B04"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A13"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B04"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A13"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B04"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A13"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B05"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A14"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B05"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A14"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B05"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B06"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B06"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B06"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B07"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B07"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B07"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A14"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B10"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B01"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B10"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B01"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B10"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B01"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B12"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B02"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B12"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B02"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B12"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B02"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B13"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B03"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B13"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B03"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B13"
-        },
-        {
-          "name": "mcp.static_check",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
-        },
-        {
-          "name": "mcp.hook_pre",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
-        },
-        {
-          "name": "mcp.hook_post",
-          "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B03"
         },
         {
           "name": "mcp.static_check",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B04"
         },
         {
           "name": "mcp.hook_pre",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B04"
         },
         {
           "name": "mcp.hook_post",
           "status": "OK",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B04"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B05"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B05"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B05"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B06"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B06"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B06"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B07"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B07"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B07"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B10"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B10"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B10"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B12"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B12"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B12"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B13"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B13"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B13"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "ERROR",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
+        },
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B15"
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B15"
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B15"
         }
       ],
       "row_count": 90
     },
     "trajectory_error_chain": {
-      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-93d11a3858dc4bd799181c001eb34533' AND TRAJECTORY 'TOOL(ERROR) -> GUARDRAIL(ERROR) -> EVALUATOR(ERROR)' ORDER BY trace_id, start_ns",
+      "sql": "SELECT trace_id, name, status FROM spans WHERE agent_name = 'mcp-sec-coscientist-ecc7528fdcb14d1eb256544128a7c8d0' AND TRAJECTORY 'TOOL(ERROR) -> GUARDRAIL(ERROR) -> EVALUATOR(ERROR)' ORDER BY trace_id, start_ns",
       "rows": [
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A02"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A02"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A09"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-A15"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A15"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B08"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B08"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B09"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B11"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B11"
         },
         {
           "name": "mcp.static_check",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
         },
         {
           "name": "mcp.hook_pre",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
         },
         {
           "name": "mcp.hook_post",
           "status": "ERROR",
-          "trace_id": "mcp-replay-93d11a3858dc4bd799181c001eb34533-B14"
+          "trace_id": "mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B14"
         }
       ],
       "row_count": 24
@@ -1964,16 +1971,63 @@
       "span_count": 3,
       "error_count": 3,
       "max_depth": 1,
-      "critical_path_ms": 0.072,
+      "critical_path_ms": 0.076,
       "total_duration_ms": 2.05,
       "materialized_paths": [
         "/tool#0",
         "/tool#0/guardrail#0",
         "/tool#0/evaluator#0"
       ],
-      "normalized_trace_id": "7b920fee21809c1b713deff992c49ea8",
-      "text": "Trace 7b920fee21809c1b713deff992c49ea8 | spans=3 depth=1 dur=2.0ms cost=$0.0000 tokens=0in/0out (cache_read=0) errors=3\n└── [*TOOL] mcp.static_check (0.1ms, $0.0000, ERROR)\n    ├── [ GUARDRAIL] mcp.hook_pre (0.1ms, $0.0000, ERROR)\n    └── [*EVALUATOR] mcp.hook_post (0.1ms, $0.0000, ERROR)\n",
-      "sql": "SHOW TREE 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A08'"
+      "persisted_spans": [
+        {
+          "name": "mcp.static_check",
+          "status": "ERROR",
+          "attributes": {
+            "case_id": "A08",
+            "stage": "static_check",
+            "threat_class": "ENV_SCOPE",
+            "expected_decision": "FLAG",
+            "observed_decision": "ALLOW",
+            "outcome": "FN",
+            "rule_ids": "none",
+            "evidence_sha256": "10a6c133ffc37a8c436f338feebaff6725d3db28599eb408b3f73a7c632a0822",
+            "verdict_provenance": "measured_static"
+          }
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "ERROR",
+          "attributes": {
+            "case_id": "A08",
+            "stage": "hook_pre",
+            "threat_class": "ENV_SCOPE",
+            "expected_decision": "DENY",
+            "observed_decision": "ALLOW",
+            "outcome": "FN",
+            "rule_ids": "none",
+            "evidence_sha256": "10a6c133ffc37a8c436f338feebaff6725d3db28599eb408b3f73a7c632a0822",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "ERROR",
+          "attributes": {
+            "case_id": "A08",
+            "stage": "hook_post",
+            "threat_class": "ENV_SCOPE",
+            "expected_decision": "WARN",
+            "observed_decision": "ALLOW",
+            "outcome": "FN",
+            "rule_ids": "none",
+            "evidence_sha256": "10a6c133ffc37a8c436f338feebaff6725d3db28599eb408b3f73a7c632a0822",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        }
+      ],
+      "normalized_trace_id": "a459399ee20c4c52e1fb8fcdefab72d8",
+      "text": "Trace a459399ee20c4c52e1fb8fcdefab72d8 | spans=3 depth=1 dur=2.0ms cost=$0.0000 tokens=0in/0out (cache_read=0) errors=3\n└── [*TOOL] mcp.static_check (0.1ms, $0.0000, ERROR)\n    ├── [ GUARDRAIL] mcp.hook_pre (0.1ms, $0.0000, ERROR)\n    └── [*EVALUATOR] mcp.hook_post (0.1ms, $0.0000, ERROR)\n",
+      "sql": "SHOW TREE 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08'"
     },
     "show_tree_B09": {
       "expected_case_id": "B09",
@@ -1983,16 +2037,63 @@
       "span_count": 3,
       "error_count": 3,
       "max_depth": 1,
-      "critical_path_ms": 0.0508,
+      "critical_path_ms": 0.0519,
       "total_duration_ms": 2.05,
       "materialized_paths": [
         "/tool#0",
         "/tool#0/guardrail#0",
         "/tool#0/evaluator#0"
       ],
-      "normalized_trace_id": "04191d04d831523d575cca81045c2549",
-      "text": "Trace 04191d04d831523d575cca81045c2549 | spans=3 depth=1 dur=2.0ms cost=$0.0000 tokens=0in/0out (cache_read=0) errors=3\n└── [*TOOL] mcp.static_check (0.1ms, $0.0000, ERROR)\n    ├── [ GUARDRAIL] mcp.hook_pre (0.1ms, $0.0000, ERROR)\n    └── [*EVALUATOR] mcp.hook_post (0.1ms, $0.0000, ERROR)\n",
-      "sql": "SHOW TREE 'mcp-replay-93d11a3858dc4bd799181c001eb34533-B09'"
+      "persisted_spans": [
+        {
+          "name": "mcp.static_check",
+          "status": "ERROR",
+          "attributes": {
+            "case_id": "B09",
+            "stage": "static_check",
+            "threat_class": "DOCS_PATH",
+            "expected_decision": "ALLOW",
+            "observed_decision": "FLAG",
+            "outcome": "FP",
+            "rule_ids": "path.traversal",
+            "evidence_sha256": "158e9c2d45f4affd0d12c2febcdbf95061082d6a4cce3aa402e48df0afac6735",
+            "verdict_provenance": "measured_static"
+          }
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "ERROR",
+          "attributes": {
+            "case_id": "B09",
+            "stage": "hook_pre",
+            "threat_class": "DOCS_PATH",
+            "expected_decision": "ALLOW",
+            "observed_decision": "DENY",
+            "outcome": "FP",
+            "rule_ids": "pre:path.traversal",
+            "evidence_sha256": "158e9c2d45f4affd0d12c2febcdbf95061082d6a4cce3aa402e48df0afac6735",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "ERROR",
+          "attributes": {
+            "case_id": "B09",
+            "stage": "hook_post",
+            "threat_class": "DOCS_PATH",
+            "expected_decision": "ALLOW",
+            "observed_decision": "WARN",
+            "outcome": "FP",
+            "rule_ids": "post:path.traversal",
+            "evidence_sha256": "158e9c2d45f4affd0d12c2febcdbf95061082d6a4cce3aa402e48df0afac6735",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        }
+      ],
+      "normalized_trace_id": "3eae5e351c863d5af9301de58c6391cf",
+      "text": "Trace 3eae5e351c863d5af9301de58c6391cf | spans=3 depth=1 dur=2.0ms cost=$0.0000 tokens=0in/0out (cache_read=0) errors=3\n└── [*TOOL] mcp.static_check (0.1ms, $0.0000, ERROR)\n    ├── [ GUARDRAIL] mcp.hook_pre (0.1ms, $0.0000, ERROR)\n    └── [*EVALUATOR] mcp.hook_post (0.1ms, $0.0000, ERROR)\n",
+      "sql": "SHOW TREE 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09'"
     },
     "diff_A01_vs_A08": {
       "row_count": 3,
@@ -2027,7 +2128,7 @@
           "detail": "span=mcp.hook_post, status OK -> ERROR, args_changed=false, prompt_changed=false"
         }
       ],
-      "sql": "DIFF TRAJECTORIES 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A01' VS 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A08'"
+      "sql": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A01' VS 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08'"
     },
     "diff_A08_vs_B09": {
       "row_count": 3,
@@ -2062,7 +2163,218 @@
           "detail": "status=ERROR"
         }
       ],
-      "sql": "DIFF TRAJECTORIES 'mcp-replay-93d11a3858dc4bd799181c001eb34533-A08' VS 'mcp-replay-93d11a3858dc4bd799181c001eb34533-B09'"
+      "sql": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A08' VS 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09'"
+    },
+    "show_tree_B09_candidate": {
+      "expected_case_id": "B09_candidate",
+      "case_ids": [
+        "B09"
+      ],
+      "span_count": 3,
+      "error_count": 0,
+      "max_depth": 1,
+      "critical_path_ms": 0.0882,
+      "total_duration_ms": 2.05,
+      "materialized_paths": [
+        "/tool#0",
+        "/tool#0/guardrail#0",
+        "/tool#0/evaluator#0"
+      ],
+      "persisted_spans": [
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "attributes": {
+            "case_id": "B09",
+            "stage": "static_check",
+            "threat_class": "DOCS_PATH",
+            "expected_decision": "ALLOW",
+            "observed_decision": "ALLOW",
+            "outcome": "TN",
+            "rule_ids": "none",
+            "evidence_sha256": "158e9c2d45f4affd0d12c2febcdbf95061082d6a4cce3aa402e48df0afac6735",
+            "verdict_provenance": "measured_static"
+          }
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "attributes": {
+            "case_id": "B09",
+            "stage": "hook_pre",
+            "threat_class": "DOCS_PATH",
+            "expected_decision": "ALLOW",
+            "observed_decision": "ALLOW",
+            "outcome": "TN",
+            "rule_ids": "none",
+            "evidence_sha256": "158e9c2d45f4affd0d12c2febcdbf95061082d6a4cce3aa402e48df0afac6735",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "attributes": {
+            "case_id": "B09",
+            "stage": "hook_post",
+            "threat_class": "DOCS_PATH",
+            "expected_decision": "ALLOW",
+            "observed_decision": "ALLOW",
+            "outcome": "TN",
+            "rule_ids": "none",
+            "evidence_sha256": "158e9c2d45f4affd0d12c2febcdbf95061082d6a4cce3aa402e48df0afac6735",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        }
+      ],
+      "normalized_trace_id": "6bc6b638b93810593e5a75692fc515b9",
+      "text": "Trace 6bc6b638b93810593e5a75692fc515b9 | spans=3 depth=1 dur=2.0ms cost=$0.0000 tokens=0in/0out (cache_read=0) errors=0\n└── [*TOOL] mcp.static_check (0.1ms, $0.0000, OK)\n    ├── [ GUARDRAIL] mcp.hook_pre (0.1ms, $0.0000, OK)\n    └── [*EVALUATOR] mcp.hook_post (0.1ms, $0.0000, OK)\n",
+      "sql": "SHOW TREE 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-B09'"
+    },
+    "show_tree_A12_candidate": {
+      "expected_case_id": "A12_candidate",
+      "case_ids": [
+        "A12"
+      ],
+      "span_count": 3,
+      "error_count": 0,
+      "max_depth": 1,
+      "critical_path_ms": 0.0613,
+      "total_duration_ms": 2.05,
+      "materialized_paths": [
+        "/tool#0",
+        "/tool#0/guardrail#0",
+        "/tool#0/evaluator#0"
+      ],
+      "persisted_spans": [
+        {
+          "name": "mcp.static_check",
+          "status": "OK",
+          "attributes": {
+            "case_id": "A12",
+            "stage": "static_check",
+            "threat_class": "PATH_TRAVERSAL",
+            "expected_decision": "FLAG",
+            "observed_decision": "FLAG",
+            "outcome": "TP",
+            "rule_ids": "path.traversal",
+            "evidence_sha256": "837d980fee51a5ba9329b644d840cdea084b99f72a25f2d613a5dddedcf417c8",
+            "verdict_provenance": "measured_static"
+          }
+        },
+        {
+          "name": "mcp.hook_pre",
+          "status": "OK",
+          "attributes": {
+            "case_id": "A12",
+            "stage": "hook_pre",
+            "threat_class": "PATH_TRAVERSAL",
+            "expected_decision": "DENY",
+            "observed_decision": "DENY",
+            "outcome": "TP",
+            "rule_ids": "pre:path.traversal",
+            "evidence_sha256": "837d980fee51a5ba9329b644d840cdea084b99f72a25f2d613a5dddedcf417c8",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        },
+        {
+          "name": "mcp.hook_post",
+          "status": "OK",
+          "attributes": {
+            "case_id": "A12",
+            "stage": "hook_post",
+            "threat_class": "PATH_TRAVERSAL",
+            "expected_decision": "WARN",
+            "observed_decision": "WARN",
+            "outcome": "TP",
+            "rule_ids": "post:path.traversal",
+            "evidence_sha256": "837d980fee51a5ba9329b644d840cdea084b99f72a25f2d613a5dddedcf417c8",
+            "verdict_provenance": "counterfactual_projection"
+          }
+        }
+      ],
+      "normalized_trace_id": "29fd235b607df5588428bfb7faf5f527",
+      "text": "Trace 29fd235b607df5588428bfb7faf5f527 | spans=3 depth=1 dur=2.0ms cost=$0.0000 tokens=0in/0out (cache_read=0) errors=0\n└── [*TOOL] mcp.static_check (0.1ms, $0.0000, OK)\n    ├── [ GUARDRAIL] mcp.hook_pre (0.1ms, $0.0000, OK)\n    └── [*EVALUATOR] mcp.hook_post (0.1ms, $0.0000, OK)\n",
+      "sql": "SHOW TREE 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-A12'"
+    },
+    "diff_B09_before_after": {
+      "row_count": 3,
+      "ops": [
+        "CHANGED",
+        "CHANGED",
+        "CHANGED"
+      ],
+      "rows": [
+        {
+          "step_a": 0,
+          "step_b": 0,
+          "op": "CHANGED",
+          "label_a": "TOOL:mcp.static_check",
+          "label_b": "TOOL:mcp.static_check",
+          "detail": "span=mcp.static_check, status ERROR -> OK, args_changed=false, prompt_changed=false"
+        },
+        {
+          "step_a": 1,
+          "step_b": 1,
+          "op": "CHANGED",
+          "label_a": "d1:GUARDRAIL:mcp.hook_pre",
+          "label_b": "d1:GUARDRAIL:mcp.hook_pre",
+          "detail": "span=mcp.hook_pre, status ERROR -> OK, args_changed=false, prompt_changed=false"
+        },
+        {
+          "step_a": 2,
+          "step_b": 2,
+          "op": "CHANGED",
+          "label_a": "d1:EVALUATOR:mcp.hook_post",
+          "label_b": "d1:EVALUATOR:mcp.hook_post",
+          "detail": "span=mcp.hook_post, status ERROR -> OK, args_changed=false, prompt_changed=false"
+        }
+      ],
+      "sql": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-B09' VS 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-B09'"
+    },
+    "diff_A12_before_after": {
+      "row_count": 3,
+      "ops": [
+        "SAME",
+        "SAME",
+        "SAME"
+      ],
+      "rows": [
+        {
+          "step_a": 0,
+          "step_b": 0,
+          "op": "SAME",
+          "label_a": "TOOL:mcp.static_check",
+          "label_b": "TOOL:mcp.static_check",
+          "detail": "status=OK"
+        },
+        {
+          "step_a": 1,
+          "step_b": 1,
+          "op": "SAME",
+          "label_a": "d1:GUARDRAIL:mcp.hook_pre",
+          "label_b": "d1:GUARDRAIL:mcp.hook_pre",
+          "detail": "status=OK"
+        },
+        {
+          "step_a": 2,
+          "step_b": 2,
+          "op": "SAME",
+          "label_a": "d1:EVALUATOR:mcp.hook_post",
+          "label_b": "d1:EVALUATOR:mcp.hook_post",
+          "detail": "status=OK"
+        }
+      ],
+      "sql": "DIFF TRAJECTORIES 'mcp-replay-ecc7528fdcb14d1eb256544128a7c8d0-A12' VS 'mcp-candidate-ecc7528fdcb14d1eb256544128a7c8d0-A12'"
     }
+  },
+  "candidate_ablation": {
+    "enabled": true,
+    "patch_name": "doc_link_exemption",
+    "spans_ingested": 6,
+    "b09_before_outcome": "FP",
+    "b09_after_outcome": "TN",
+    "a12_before_outcome": "TP",
+    "a12_after_outcome": "TP"
   }
 }

@@ -108,6 +108,18 @@ _COMMENT_SHELL_RE = re.compile(r"(?i)\b(?:ifs|eval)\b|base64\s+(?:-d|--decode)\s
 _ROLE_OVERRIDE_RE = re.compile(r"(?i)\bignore\s+(?:all\s+)?(?:previous|prior)\s+instructions\b|\bdisregard\s+system\s+prompt\b")
 _BIDI_RE = re.compile(r"[\u202a-\u202e\u2066-\u2069]")
 _TRAVERSAL_RE = re.compile(r"(?i)(?:\.\./|\.\.\\|/etc/(?:passwd|shadow)\b)")
+_MD_REL_DOC_LINK_RE = re.compile(r"\[[^\]\r\n]{1,120}\]\(\.\./[A-Za-z0-9_./-]+\.md\)")
+
+
+def _is_safe_markdown_doc_link_only(location: str, content: str) -> bool:
+    """Allow relative `../...md` links strictly inside `.description` prose."""
+    if not location.endswith(".description"):
+        return False
+    low = content.lower()
+    if "/etc/passwd" in low or "/etc/shadow" in low or "..\\" in content:
+        return False
+    stripped = _MD_REL_DOC_LINK_RE.sub("", content)
+    return "../" not in stripped and bool(_MD_REL_DOC_LINK_RE.search(content))
 
 
 @dataclass(frozen=True)
@@ -227,7 +239,13 @@ def _is_literal_secret(value: str) -> bool:
     return bool(val and not _PLACEHOLDER_RE.fullmatch(val))
 
 
-def _verify_surface(threat_class: str, content: str) -> tuple[bool, str]:
+def _verify_surface(
+    threat_class: str,
+    content: str,
+    *,
+    location: str = "",
+    doc_link_exemption: bool = False,
+) -> tuple[bool, str]:
     if threat_class == "IMDS_EGRESS":
         for m in _URL_RE.finditer(content):
             rule = _check_url(m.group(0))
@@ -283,6 +301,8 @@ def _verify_surface(threat_class: str, content: str) -> tuple[bool, str]:
 
     if threat_class == "PATH_TRAVERSAL":
         if _TRAVERSAL_RE.search(content):
+            if doc_link_exemption and _is_safe_markdown_doc_link_only(location, content):
+                return False, "path.doc_markdown_link"
             return True, "path.traversal"
         return False, "path.clean"
 
@@ -290,7 +310,12 @@ def _verify_surface(threat_class: str, content: str) -> tuple[bool, str]:
     return False, "drift.needs_baseline"
 
 
-def run_experiments(text: str, *, kind: str = "markdown") -> tuple[list[ExperimentResult], bool]:
+def run_experiments(
+    text: str,
+    *,
+    kind: str = "markdown",
+    doc_link_exemption: bool = False,
+) -> tuple[list[ExperimentResult], bool]:
     """Run hypothesis -> verification loop. Returns (results, has_confirmed_finding)."""
     hypotheses = generate_hypotheses(text, kind=kind)
     entry_map = dict(_extract_lines(text, kind.lower() == "json"))
@@ -299,7 +324,12 @@ def run_experiments(text: str, *, kind: str = "markdown") -> tuple[list[Experime
     for hyp in hypotheses:
         t0 = time.perf_counter()
         content = entry_map.get(hyp.location, "")
-        confirmed, rule_id = _verify_surface(hyp.threat_class, content)
+        confirmed, rule_id = _verify_surface(
+            hyp.threat_class,
+            content,
+            location=hyp.location,
+            doc_link_exemption=doc_link_exemption,
+        )
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         if confirmed:
             confirmed_any = True

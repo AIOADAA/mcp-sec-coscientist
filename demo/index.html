@@ -98,8 +98,10 @@
     <h2>Native ATQL Forensics (<code>SHOW TREE</code> &amp; <code>DIFF TRAJECTORIES</code>)</h2>
     <section class="panel ok" id="forensics-panel" aria-live="polite">
       <div class="controls" role="group" aria-label="ATQL forensics views">
-        <button type="button" data-forensics="diff_A01_vs_A08" aria-pressed="true">DIFF: A01 TP vs A08 FN</button>
+        <button type="button" data-forensics="diff_B09_before_after" aria-pressed="true">PATCH DIFF: B09 Fixed (ERROR→OK)</button>
+        <button type="button" data-forensics="diff_A12_before_after" aria-pressed="false">CONTROL DIFF: A12 Attack (OK→OK)</button>
         <button type="button" data-forensics="diff_A08_vs_B09" aria-pressed="false">DIFF: A08 FN vs B09 FP</button>
+        <button type="button" data-forensics="diff_A01_vs_A08" aria-pressed="false">DIFF: A01 TP vs A08 FN</button>
         <button type="button" data-forensics="show_tree_A08" aria-pressed="false">TREE: A08 FN</button>
         <button type="button" data-forensics="show_tree_B09" aria-pressed="false">TREE: B09 FP</button>
       </div>
@@ -110,6 +112,12 @@
         <table>
           <thead><tr><th>Step</th><th>Op</th><th>Trace A</th><th>Trace B</th><th>Detail</th></tr></thead>
           <tbody id="forensics-body"></tbody>
+        </table>
+      </div>
+      <div class="scroll-table" id="forensics-attrs-wrap" hidden>
+        <table>
+          <thead><tr><th>Stage</th><th>Status</th><th>Expected</th><th>Observed</th><th>Outcome</th><th>Rules</th><th>Verdict Provenance</th></tr></thead>
+          <tbody id="forensics-attrs-body"></tbody>
         </table>
       </div>
       <pre id="forensics-tree" hidden></pre>
@@ -174,15 +182,18 @@
         el('forensics-takeaway').textContent = 'Native ATQL forensics unavailable.';
         el('forensics-sql').textContent = '—';
         el('forensics-table-wrap').hidden = true;
+        el('forensics-attrs-wrap').hidden = true;
         el('forensics-tree').hidden = true;
         document.querySelectorAll('[data-filter], [data-forensics]').forEach((b) => { b.disabled = true; });
       }
 
       const FORENSICS_INTERPRETATIONS = {
+        diff_B09_before_after: 'Same-case ablation (doc_link_exemption=True): B09 handbook relative Markdown link flips from FP (FLAG/ERROR) to TN (ALLOW/OK) across all 3 stages.',
+        diff_A12_before_after: 'Same-case regression control (doc_link_exemption=True): A12 real args path traversal stays TP (FLAG/OK) across all 3 stages — zero false-negative regression.',
         diff_A01_vs_A08: 'Holdout interpretation: A01 is TP (correctly flagged); A08 is FN (missed violation, missing authorization context). This is an outcome contrast across two different inputs, not a same-case regression.',
-        diff_A08_vs_B09: 'Holdout interpretation: A08 is FN (missing authorization context) and B09 is FP (path.traversal on a handbook link). Joining trace IDs with holdout labels separates opposite mistakes that share identical ERROR statuses.',
-        show_tree_A08: 'Holdout interpretation: A08 is FN — authorization context missing, no rule fired. Synthetic replay tree uses offset timestamps.',
-        show_tree_B09: 'Holdout interpretation: B09 is FP — path.traversal fired on a relative handbook link. Synthetic replay tree uses offset timestamps.',
+        diff_A08_vs_B09: 'Holdout interpretation: A08 is FN (missing authorization context) and B09 is FP (path.traversal on a handbook link). Persisted SHOW TREE span attributes separate opposite mistakes sharing identical ERROR statuses.',
+        show_tree_A08: 'DB-persisted SHOW TREE attributes for A08 (FN): authorization context missing, no rule fired. Synthetic replay tree uses offset timestamps.',
+        show_tree_B09: 'DB-persisted SHOW TREE attributes for B09 (FP): path.traversal fired on a relative handbook link. Synthetic replay tree uses offset timestamps.',
       };
 
       function summarizeDiff(rows) {
@@ -196,11 +207,13 @@
       function renderForensics(data, key) {
         const item = data.forensics?.[key];
         const tableWrap = el('forensics-table-wrap');
+        const attrsWrap = el('forensics-attrs-wrap');
         const treePre = el('forensics-tree');
         if (!item) {
           el('forensics-takeaway').textContent = 'Run trajectdb-eval against a live TrajectDB v1.14.2 instance to populate native ATQL forensics.';
           el('forensics-sql').textContent = data.forensics_queries?.[key] || '—';
           tableWrap.hidden = true;
+          attrsWrap.hidden = true;
           treePre.hidden = true;
           return;
         }
@@ -209,6 +222,7 @@
         if (key.startsWith('diff_')) {
           el('forensics-takeaway').textContent = `TrajectDB result: ${summarizeDiff(item.rows)}. ${interp}`;
           treePre.hidden = true;
+          attrsWrap.hidden = true;
           tableWrap.hidden = false;
           const tbody = el('forensics-body');
           tbody.replaceChildren();
@@ -229,6 +243,28 @@
         } else {
           el('forensics-takeaway').textContent = `TrajectDB result: ${item.span_count} spans · depth ${item.max_depth} · ${item.error_count} errors. ${interp}`;
           tableWrap.hidden = true;
+          const pSpans = Array.isArray(item.persisted_spans) ? item.persisted_spans : [];
+          attrsWrap.hidden = pSpans.length === 0;
+          const attrsBody = el('forensics-attrs-body');
+          attrsBody.replaceChildren();
+          for (const ps of pSpans) {
+            const a = ps.attributes || {};
+            const tr = document.createElement('tr');
+            for (const val of [
+              a.stage || ps.name || '—',
+              ps.status || '—',
+              a.expected_decision || '—',
+              a.observed_decision || '—',
+              a.outcome || '—',
+              a.rule_ids || '—',
+              a.verdict_provenance || '—',
+            ]) {
+              const td = document.createElement('td');
+              td.textContent = String(val);
+              tr.appendChild(td);
+            }
+            attrsBody.appendChild(tr);
+          }
           treePre.hidden = false;
           const summaryLines = [
             `case_ids: ${item.case_ids.join(', ')}`,
