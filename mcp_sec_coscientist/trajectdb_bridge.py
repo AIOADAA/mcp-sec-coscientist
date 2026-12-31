@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -22,6 +23,7 @@ from .trace_replay import STAGES, replay_evaluation, validate_redacted_span
 
 TRAJECTDB_SCHEMA = 'mcp-sec-coscientist-trajectdb/v1'
 AGENT_NAME = 'mcp-sec-coscientist'
+_TRACE_ID_RE = re.compile(r'^[A-Za-z0-9_-]{1,128}$')
 
 _STAGE_KIND = {
     'static_check': 'TOOL',
@@ -56,7 +58,32 @@ def _build_queries(run_id: str) -> dict[str, str]:
             f"SELECT trace_id, name, status FROM spans "
             f"WHERE {scope} ORDER BY trace_id, start_ns"
         ),
+        'trajectory_error_chain': (
+            f"SELECT trace_id, name, status FROM spans "
+            f"WHERE {scope} AND TRAJECTORY 'TOOL(ERROR) -> GUARDRAIL(ERROR) -> EVALUATOR(ERROR)' "
+            f"ORDER BY trace_id, start_ns"
+        ),
     }
+
+
+def _safe_trace_id(trace_id: str) -> str:
+    if not isinstance(trace_id, str) or not _TRACE_ID_RE.fullmatch(trace_id):
+        raise ValueError('Invalid trace ID for ATQL forensics query.')
+    return trace_id
+
+
+def _build_forensics_queries(cases: list[dict]) -> dict[str, str]:
+    trace_map = {c['case_id']: _safe_trace_id(c['trace_id']) for c in cases}
+    queries: dict[str, str] = {}
+    if 'A08' in trace_map:
+        queries['show_tree_A08'] = f"SHOW TREE '{trace_map['A08']}'"
+    if 'B09' in trace_map:
+        queries['show_tree_B09'] = f"SHOW TREE '{trace_map['B09']}'"
+    if 'A01' in trace_map and 'A08' in trace_map:
+        queries['diff_A01_vs_A08'] = f"DIFF TRAJECTORIES '{trace_map['A01']}' VS '{trace_map['A08']}'"
+    if 'A08' in trace_map and 'B09' in trace_map:
+        queries['diff_A08_vs_B09'] = f"DIFF TRAJECTORIES '{trace_map['A08']}' VS '{trace_map['B09']}'"
+    return queries
 
 
 def _validate_base_url(url: str) -> str:
@@ -147,6 +174,10 @@ def to_trajectdb_spans(
                 'timing_provenance': (
                     'measured_perf_counter' if sp['stage'] == 'static_check' else 'simulated_constant'
                 ),
+                'verdict_provenance': (
+                    'measured_static' if sp['stage'] == 'static_check' else 'counterfactual_projection'
+                ),
+                'timeline_provenance': 'synthetic_stage_offsets',
             }
             out.append({
                 'trace_id': trace_id,
@@ -228,7 +259,87 @@ def _extract_rows(resp: dict) -> list[dict]:
     raise ValueError('Missing TrajectDB query rows.')
 
 
-def _reconcile(spans: list[dict], results: dict) -> dict:
+def _extract_tree_forensics(resp: dict, expected_case_id: str) -> dict:
+    if not isinstance(resp, dict) or resp.get('error'):
+        raise ValueError('Invalid TrajectDB SHOW TREE response.')
+    detail = resp.get('detail')
+    if not isinstance(detail, dict):
+        raise ValueError('Missing SHOW TREE detail payload.')
+    roots = detail.get('roots')
+    if not isinstance(roots, list) or not roots:
+        raise ValueError('Missing SHOW TREE roots.')
+
+    paths: list[str] = []
+    case_ids: set[str] = set()
+
+    def _walk(node: dict) -> None:
+        if not isinstance(node, dict):
+            raise ValueError('Invalid SHOW TREE node.')
+        mpath = node.get('materialized_path')
+        if isinstance(mpath, str) and mpath:
+            paths.append(mpath)
+        span = node.get('span')
+        if isinstance(span, dict):
+            attrs = span.get('attributes')
+            if isinstance(attrs, dict) and isinstance(attrs.get('case_id'), str):
+                case_ids.add(attrs['case_id'])
+        children = node.get('children') or []
+        if not isinstance(children, list):
+            raise ValueError('Invalid SHOW TREE children.')
+        for child in children:
+            _walk(child)
+
+    for root in roots:
+        _walk(root)
+
+    span_count = detail.get('span_count')
+    error_count = detail.get('error_count')
+    max_depth = detail.get('max_depth')
+    if type(span_count) is not int or type(error_count) is not int or type(max_depth) is not int:
+        raise ValueError('Invalid SHOW TREE counters.')
+    crit_ms = detail.get('critical_path_ms')
+    tot_ms = detail.get('total_duration_ms')
+    if not isinstance(crit_ms, (int, float)) or not isinstance(tot_ms, (int, float)):
+        raise ValueError('Invalid SHOW TREE timing values.')
+    return {
+        'expected_case_id': expected_case_id,
+        'case_ids': sorted(case_ids),
+        'span_count': span_count,
+        'error_count': error_count,
+        'max_depth': max_depth,
+        'critical_path_ms': round(float(crit_ms), 4),
+        'total_duration_ms': round(float(tot_ms), 4),
+        'materialized_paths': paths,
+        'normalized_trace_id': str(detail.get('trace_id', '')),
+        'text': str(resp.get('text', ''))[:2000],
+    }
+
+
+def _extract_diff_forensics(resp: dict) -> dict:
+    rows = _extract_rows(resp)
+    if not rows:
+        raise ValueError('Empty DIFF TRAJECTORIES result.')
+    clean_rows: list[dict] = []
+    for row in rows:
+        for key in ('op', 'label_a', 'label_b', 'detail'):
+            if not isinstance(row.get(key), str):
+                raise ValueError(f'Invalid DIFF TRAJECTORIES field: {key}')
+        clean_rows.append({
+            'step_a': row.get('step_a'),
+            'step_b': row.get('step_b'),
+            'op': row['op'],
+            'label_a': row['label_a'],
+            'label_b': row['label_b'],
+            'detail': row['detail'],
+        })
+    return {
+        'row_count': len(clean_rows),
+        'ops': [r['op'] for r in clean_rows],
+        'rows': clean_rows,
+    }
+
+
+def _reconcile(spans: list[dict], results: dict, forensics: dict | None = None) -> dict:
     totals = results['span_totals']['rows']
     if len(totals) != 1 or type(totals[0].get('total_spans')) is not int:
         raise ValueError('Invalid span total response.')
@@ -243,6 +354,7 @@ def _reconcile(spans: list[dict], results: dict) -> dict:
     static_actual = inv(results['static_mismatches']['rows'])
     errors_expected = inv([s for s in spans if s['status'] == 'ERROR'])
     errors_actual = inv(results['error_spans']['rows'])
+    traj_chain_actual = inv(results['trajectory_error_chain']['rows'])
 
     stage_expected = Counter((s['name'], s['status']) for s in spans)
     stage_actual: Counter = Counter()
@@ -259,7 +371,31 @@ def _reconcile(spans: list[dict], results: dict) -> dict:
         'static_mismatches': static_actual == static_expected,
         'error_spans': errors_actual == errors_expected,
         'stage_counts': stage_actual == stage_expected,
+        'trajectory_error_chain': traj_chain_actual == errors_expected,
     }
+    if forensics:
+        if 'show_tree_A08' in forensics and 'show_tree_B09' in forensics:
+            t_a08 = forensics['show_tree_A08']
+            t_b09 = forensics['show_tree_B09']
+            checks['forensics_trees'] = (
+                t_a08['span_count'] == 3
+                and t_a08['error_count'] == 3
+                and t_a08['max_depth'] == 1
+                and len(t_a08['materialized_paths']) == 3
+                and t_a08['case_ids'] == ['A08']
+                and t_b09['span_count'] == 3
+                and t_b09['error_count'] == 3
+                and t_b09['max_depth'] == 1
+                and len(t_b09['materialized_paths']) == 3
+                and t_b09['case_ids'] == ['B09']
+            )
+        if 'diff_A01_vs_A08' in forensics and 'diff_A08_vs_B09' in forensics:
+            d_reg = forensics['diff_A01_vs_A08']
+            d_err = forensics['diff_A08_vs_B09']
+            checks['forensics_diffs'] = (
+                d_reg['ops'] == ['CHANGED', 'CHANGED', 'CHANGED']
+                and d_err['ops'] == ['SAME', 'SAME', 'SAME']
+            )
     return {
         'passed': all(checks.values()),
         'checks': checks,
@@ -335,6 +471,7 @@ def run_trajectdb_eval(
     missed_rate = round(fn / (tp + fn), 4) if (tp + fn) else None
     false_alarm_rate = round(fp / (tn + fp), 4) if (tn + fp) else None
     cases = _summarize_cases(replay, run_id=run_id)
+    forensics_queries = _build_forensics_queries(cases)
 
     report = {
         'schema': TRAJECTDB_SCHEMA,
@@ -345,6 +482,7 @@ def run_trajectdb_eval(
             'corpus': 'synthetic_holdout_30',
             'hook_stages': 'simulated_counterfactual',
             'static_check': 'measured_local_perf_counter',
+            'timeline': 'synthetic_stage_offsets',
         },
         'network_called': False,
         'db_reconciled': False,
@@ -369,10 +507,12 @@ def run_trajectdb_eval(
         'highlights': replay['highlights'],
         'cases': cases,
         'atql_queries': queries,
+        'forensics_queries': forensics_queries,
         'live_ingest': None,
         'verification': None,
         'db_mismatches': None,
         'live_query_results': {},
+        'forensics': {},
     }
 
     if trajectdb_url:
@@ -384,7 +524,20 @@ def run_trajectdb_eval(
         for qname, sql in queries.items():
             rows = _extract_rows(client.query(sql))
             report['live_query_results'][qname] = {'sql': sql, 'rows': rows, 'row_count': len(rows)}
-        verification = _reconcile(tdb_spans, report['live_query_results'])
+        forensics: dict = {}
+        for fname, sql in forensics_queries.items():
+            resp = client.query(sql)
+            if fname.startswith('show_tree_'):
+                cid = fname.removeprefix('show_tree_')
+                item = _extract_tree_forensics(resp, cid)
+                item['sql'] = sql
+                forensics[fname] = item
+            elif fname.startswith('diff_'):
+                item = _extract_diff_forensics(resp)
+                item['sql'] = sql
+                forensics[fname] = item
+        report['forensics'] = forensics
+        verification = _reconcile(tdb_spans, report['live_query_results'], forensics=forensics)
         report['verification'] = verification
         report['db_reconciled'] = verification['passed']
         report['trajectdb_live'] = verification['passed']
@@ -417,6 +570,20 @@ def write_trajectdb_report(out_dir: str | Path, report: dict) -> Path:
         cnt_note = f" — `{live_info['row_count']}` rows returned" if live_info else ' (offline preview)'
         lines.append(f'### `{name}`{cnt_note}')
         lines.append(f'```sql\n{sql}\n```')
+    f_queries = report.get('forensics_queries') or {}
+    if f_queries:
+        lines.extend(['', '## Native ATQL Forensics (`SHOW TREE` & `DIFF TRAJECTORIES`)', ''])
+        forensics = report.get('forensics') or {}
+        for fname, sql in f_queries.items():
+            item = forensics.get(fname)
+            if item and fname.startswith('show_tree_'):
+                note = f" — `{item['span_count']}` spans / `{item['error_count']}` errors / depth `{item['max_depth']}` / case `{','.join(item['case_ids'])}`"
+            elif item and fname.startswith('diff_'):
+                note = f" — ops `{','.join(item['ops'])}`"
+            else:
+                note = ' (offline preview)'
+            lines.append(f'### `{fname}`{note}')
+            lines.append(f'```sql\n{sql}\n```')
     out_path = Path(out_dir)
     _write_files(out_path, {
         'trajectdb_report.json': json.dumps(report, ensure_ascii=False, indent=2),

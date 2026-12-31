@@ -78,7 +78,7 @@
         <span id="live-badge" class="tag ok">LOADING REPORT</span>
       </div>
       <h1>When Security Checks Get It Wrong</h1>
-      <p class="lead">Ingests allowlisted metadata-only MCP replay spans into TrajectDB, queries them back with run-scoped ATQL, and reconciles every trajectory against expected stage outcomes.</p>
+      <p class="lead">Explore a recorded TrajectDB round trip: 30 synthetic traces, native ATQL queries, and replay-stage reconciliation (30 measured static decisions + 60 deterministic hook projections).</p>
     </header>
 
     <section class="kpi-grid" aria-label="Evaluation summary">
@@ -93,6 +93,26 @@
       <strong id="db-check-status">Waiting for report...</strong>
       <p class="note" id="db-check-detail">—</p>
       <pre id="db-check-results" hidden></pre>
+    </section>
+
+    <h2>Native ATQL Forensics (<code>SHOW TREE</code> &amp; <code>DIFF TRAJECTORIES</code>)</h2>
+    <section class="panel ok" id="forensics-panel" aria-live="polite">
+      <div class="controls" role="group" aria-label="ATQL forensics views">
+        <button type="button" data-forensics="diff_A01_vs_A08" aria-pressed="true">DIFF: A01 TP vs A08 FN</button>
+        <button type="button" data-forensics="diff_A08_vs_B09" aria-pressed="false">DIFF: A08 FN vs B09 FP</button>
+        <button type="button" data-forensics="show_tree_A08" aria-pressed="false">TREE: A08 FN</button>
+        <button type="button" data-forensics="show_tree_B09" aria-pressed="false">TREE: B09 FP</button>
+      </div>
+      <p class="note" id="forensics-takeaway">—</p>
+      <p class="note" id="forensics-meta">Replay order represents verdict derivation (static verifier → projected pre-hook → projected post-hook) with synthetic stage offsets, not MCP runtime execution timing.</p>
+      <pre id="forensics-sql">—</pre>
+      <div class="scroll-table" id="forensics-table-wrap" hidden>
+        <table>
+          <thead><tr><th>Step</th><th>Op</th><th>Trace A</th><th>Trace B</th><th>Detail</th></tr></thead>
+          <tbody id="forensics-body"></tbody>
+        </table>
+      </div>
+      <pre id="forensics-tree" hidden></pre>
     </section>
 
     <h2>Side-by-Side Policy Failure Replay</h2>
@@ -151,7 +171,76 @@
         el('card-B09').hidden = true;
         el('cases-body').replaceChildren();
         el('atql-section').replaceChildren();
-        document.querySelectorAll('[data-filter]').forEach((b) => { b.disabled = true; });
+        el('forensics-takeaway').textContent = 'Native ATQL forensics unavailable.';
+        el('forensics-sql').textContent = '—';
+        el('forensics-table-wrap').hidden = true;
+        el('forensics-tree').hidden = true;
+        document.querySelectorAll('[data-filter], [data-forensics]').forEach((b) => { b.disabled = true; });
+      }
+
+      const FORENSICS_INTERPRETATIONS = {
+        diff_A01_vs_A08: 'Holdout interpretation: A01 is TP (correctly flagged); A08 is FN (missed violation, missing authorization context). This is an outcome contrast across two different inputs, not a same-case regression.',
+        diff_A08_vs_B09: 'Holdout interpretation: A08 is FN (missing authorization context) and B09 is FP (path.traversal on a handbook link). Joining trace IDs with holdout labels separates opposite mistakes that share identical ERROR statuses.',
+        show_tree_A08: 'Holdout interpretation: A08 is FN — authorization context missing, no rule fired. Synthetic replay tree uses offset timestamps.',
+        show_tree_B09: 'Holdout interpretation: B09 is FP — path.traversal fired on a relative handbook link. Synthetic replay tree uses offset timestamps.',
+      };
+
+      function summarizeDiff(rows) {
+        const counts = new Map();
+        for (const row of rows || []) {
+          counts.set(row.op, (counts.get(row.op) || 0) + 1);
+        }
+        return [...counts].map(([op, cnt]) => `${cnt} ${op}`).join(' · ') || '0 rows';
+      }
+
+      function renderForensics(data, key) {
+        const item = data.forensics?.[key];
+        const tableWrap = el('forensics-table-wrap');
+        const treePre = el('forensics-tree');
+        if (!item) {
+          el('forensics-takeaway').textContent = 'Run trajectdb-eval against a live TrajectDB v1.14.2 instance to populate native ATQL forensics.';
+          el('forensics-sql').textContent = data.forensics_queries?.[key] || '—';
+          tableWrap.hidden = true;
+          treePre.hidden = true;
+          return;
+        }
+        const interp = FORENSICS_INTERPRETATIONS[key] || '';
+        el('forensics-sql').textContent = item.sql || data.forensics_queries?.[key] || '—';
+        if (key.startsWith('diff_')) {
+          el('forensics-takeaway').textContent = `TrajectDB result: ${summarizeDiff(item.rows)}. ${interp}`;
+          treePre.hidden = true;
+          tableWrap.hidden = false;
+          const tbody = el('forensics-body');
+          tbody.replaceChildren();
+          for (const row of item.rows || []) {
+            const tr = document.createElement('tr');
+            const tdStep = document.createElement('td'); tdStep.textContent = String(row.step_a ?? '—');
+            const tdOp = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'tag ' + (row.op === 'CHANGED' ? 'fn' : 'fp');
+            badge.textContent = row.op;
+            tdOp.appendChild(badge);
+            const tdA = document.createElement('td'); tdA.textContent = row.label_a;
+            const tdB = document.createElement('td'); tdB.textContent = row.label_b;
+            const tdD = document.createElement('td'); tdD.textContent = row.detail;
+            tr.append(tdStep, tdOp, tdA, tdB, tdD);
+            tbody.appendChild(tr);
+          }
+        } else {
+          el('forensics-takeaway').textContent = `TrajectDB result: ${item.span_count} spans · depth ${item.max_depth} · ${item.error_count} errors. ${interp}`;
+          tableWrap.hidden = true;
+          treePre.hidden = false;
+          const summaryLines = [
+            `case_ids: ${item.case_ids.join(', ')}`,
+            `span_count: ${item.span_count} | error_count: ${item.error_count} | max_depth: ${item.max_depth}`,
+            `critical_path_ms: ${item.critical_path_ms} | total_duration_ms: ${item.total_duration_ms}`,
+            `materialized_paths: ${item.materialized_paths.join('  ')}`,
+          ];
+          if (item.text) {
+            summaryLines.push('', item.text);
+          }
+          treePre.textContent = summaryLines.join('\n');
+        }
       }
 
       function renderCaseCard(id, data, notesById) {
@@ -216,7 +305,7 @@
         el('kpi-fp').textContent = String(m.FP);
         el('kpi-fp-rate').textContent = m.false_alarm_rate === null ? 'Rate N/A' : `Rate ${(m.false_alarm_rate * 100).toFixed(1)}% (${m.FP}/${m.TN + m.FP})`;
         el('kpi-spans').textContent = String(data.span_count);
-        el('live-badge').textContent = verified ? 'RECORDED · DB RECONCILED' : data.network_called ? 'DB VERIFICATION INCOMPLETE' : 'OFFLINE REPLAY';
+        el('live-badge').textContent = verified ? 'RECORDED · DB VERIFIED' : data.network_called ? 'RECORDED · UNVERIFIED' : 'OFFLINE PREVIEW';
         el('live-badge').className = verified ? 'tag ok' : 'tag fp';
         el('kpi-status').textContent = verified ? `${data.verification.db_spans} DB spans reconciled` : 'Local replay spans';
 
@@ -240,6 +329,20 @@
         const notesById = new Map((data.highlights || []).map((h) => [h.case_id, h.note]));
         renderCaseCard('A08', data, notesById);
         renderCaseCard('B09', data, notesById);
+
+        const forensicsBtns = Array.from(document.querySelectorAll('[data-forensics]'));
+        const defaultForensics = forensicsBtns.find((b) => data.forensics?.[b.dataset.forensics])?.dataset.forensics || 'diff_A01_vs_A08';
+        renderForensics(data, defaultForensics);
+        for (const btn of forensicsBtns) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.forensics === defaultForensics));
+          btn.disabled = !data.forensics?.[btn.dataset.forensics] && !data.forensics_queries?.[btn.dataset.forensics];
+          btn.addEventListener('click', () => {
+            for (const other of forensicsBtns) {
+              other.setAttribute('aria-pressed', String(other === btn));
+            }
+            renderForensics(data, btn.dataset.forensics);
+          });
+        }
 
         const atql = el('atql-section');
         atql.replaceChildren();

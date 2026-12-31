@@ -22,7 +22,7 @@ python -m mcp_sec_coscientist analyze .mcp.json --format json
 - Reconciles static counts with `holdout-eval` (`TP 11 · FP 4 · TN 11 · FN 4`) when unfiltered; an executable invariant checks that each static span matches the verifier prediction.
 - Pins `A08` (`FN`: env/authorization scope) and `B09` (`FP`: handbook relative link) as regression examples.
 - Static latency is measured locally; hook durations (`0.05 ms`) are illustrative constants (`timing_provenance`), and simulated hook verdicts are derived projections of the static check rather than independent runtime evaluations.
-- Offline by default (`export_enabled: False`); `build_future_agi_payload()` returns a project-defined offline trace envelope intended for Future AGI integration (external platform ingestion compatibility is not yet independently verified) without mutating local verdicts or calling the network.
+- Offline by default (`export_enabled: False`); `build_future_agi_payload()` returns a project-defined offline trace envelope without mutating local verdicts or calling the network. This branch (`hackathon/future-agi-trajectdb`) adds verified live `TrajectDB v1.14.2` ingestion and native ATQL forensics below.
 
 ## Live 40-Case Benchmark (`live_corpus_40.json`, Python 3.12.10)
 
@@ -96,3 +96,62 @@ docker run --rm --read-only --network none --tmpfs /tmp mcp-sec-coscientist pyth
 - Zero network, zero DNS lookups, and zero subprocess execution in `hypothesize.py`, `experiment.py`, `evaluate.py`, and `live-bench`.
 - Rejects symlinks, Windows reparse points, parent traversal (`..`), duplicate JSON keys, non-finite constants, nesting > 64, and files > 512 KiB.
 - Never echoes raw secrets; outputs SHA-256 evidence fingerprints only.
+
+---
+
+## Future AGI Hacks — Track 4: Best use of TrajectDB
+
+**Team:** `dohyeon2233` · **Branch:** `hackathon/future-agi-trajectdb` · **Target:** `TrajectDB v1.14.2`
+
+Aggregate accuracy and F1 summarize performance, not why individual failures occur. This integration ingests strict-allowlist metadata-only spans (`30` traces / `90` spans: `30` measured static decisions + `60` deterministic counterfactual hook projections) into live `TrajectDB v1.14.2` and executes **native ATQL forensics** (`WHERE TRAJECTORY`, `SHOW TREE`, `DIFF TRAJECTORIES`) with **`8/8` fail-closed reconciliation checks**.
+
+### Screenshots (`demo/index.html`)
+
+| Desktop (`1440×900`, full page) | Mobile (`390×844`) |
+|---|---|
+| ![TrajectDB Demo Desktop](docs/trajectdb_demo_desktop.png) | ![TrajectDB Demo Mobile](docs/trajectdb_demo_mobile.png) |
+
+### Hackathon Contribution vs Pre-Existing Baseline
+
+| Component | Provenance |
+|---|---|
+| `mcp-sec-coscientist v0.3.0` verifier, corpora, `replay-eval` | Pre-existing project (`main`) |
+| `trajectdb_bridge.py` (`trajectdb-eval` CLI, strict allowlist, HTTPS/no-redirect client) | Hackathon Track 4 contribution |
+| Native ATQL forensics (`WHERE TRAJECTORY`, `SHOW TREE`, `DIFF TRAJECTORIES`) | Hackathon Track 4 contribution |
+| `8/8` fail-closed DB reconciliation & interactive `demo/index.html` | Hackathon Track 4 contribution |
+
+### 3-Line Local Reproducer
+
+```sh
+# 1. Start TrajectDB v1.14.2 on loopback
+trajectdb serve --data ./tmp_tdb --bind 127.0.0.1:4318 --allow-insecure-bind
+# 2. Ingest 30 traces / 90 spans, run native ATQL forensics & verify 8/8 checks
+python -m mcp_sec_coscientist trajectdb-eval --trajectdb-url http://127.0.0.1:4318 --out-dir demo
+# 3. Serve demo/index.html locally (strict CSP, zero external network calls)
+python -m http.server 8000 --bind 127.0.0.1 --directory demo
+```
+
+### Live-Verified Native ATQL Forensics (`8/8` Checks Passed)
+
+```sql
+-- 1. Trajectory pattern matching (returns all 24 ERROR spans across 8 failed cases)
+SELECT trace_id, name, status FROM spans
+WHERE agent_name = 'mcp-sec-coscientist-<run_id>'
+  AND TRAJECTORY 'TOOL(ERROR) -> GUARDRAIL(ERROR) -> EVALUATOR(ERROR)'
+ORDER BY trace_id, start_ns;
+
+-- 2. Synthetic replay tree inspection (3 spans, depth 1, materialized paths: /tool#0, /tool#0/guardrail#0, /tool#0/evaluator#0)
+SHOW TREE 'mcp-replay-<run_id>-A08';
+
+-- 3. Trajectory diffs: A01 (TP) vs A08 (FN) -> CHANGED x3 (outcome contrast); A08 (FN) vs B09 (FP) -> SAME x3
+DIFF TRAJECTORIES 'mcp-replay-<run_id>-A01' VS 'mcp-replay-<run_id>-A08';
+DIFF TRAJECTORIES 'mcp-replay-<run_id>-A08' VS 'mcp-replay-<run_id>-B09';
+```
+
+### Limitations & Provenance
+
+- Inputs are frozen synthetic holdout cases (`holdout_30.json`: `15 FLAG`, `15 ALLOW`), not production traffic.
+- Each case emits `3` spans: `1` measured static verdict (`verdict_provenance=measured_static`) and `2` deterministic counterfactual hook projections (`verdict_provenance=counterfactual_projection`, `0.05 ms`). `8` incorrect static decisions therefore correspond to `24` `ERROR` spans (`8` measured + `16` projected).
+- Replay order (`static_check -> hook_pre -> hook_post`) represents verdict derivation with synthetic stage offsets (`timeline_provenance=synthetic_stage_offsets`), not MCP runtime execution timing.
+- `SHOW TREE` displays a synthetic replay tree; `DIFF TRAJECTORIES A08 VS B09` returns `SAME` across all three `ERROR` stages, so joining trace IDs with holdout labels and rule evidence (`case_id`, `outcome`, `rule_ids`) is required to separate missed authorization violations (`A08`, FN) from path-rule false alarms (`B09`, FP).
+- Zero raw configs, local file paths, URLs, or secrets are sent to TrajectDB.
