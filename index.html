@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>MCP Replay — TrajectDB Policy Failure Forensics</title>
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --paper: #FFFFFF;
+      --ink: #16201C;
+      --muted: #4C5852;
+      --rule: #D2D5CE;
+      --pine: #1B4332;
+      --pine-soft: #E8F0EB;
+      --fn: #9B1C1C;
+      --fn-soft: #FDF2F2;
+      --fp: #92400E;
+      --fp-soft: #FFFBEB;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background-color: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 48px; }
+    header { border-top: 4px solid var(--pine); border-bottom: 1px solid var(--rule); padding: 18px 0 16px; display: flex; flex-direction: column; gap: 8px; }
+    .eyebrow { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--pine); display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+    h1 { margin: 0; font-size: clamp(26px, 4.4vw, 38px); letter-spacing: -0.03em; line-height: 1.18; }
+    .lead { margin: 0; color: var(--muted); max-width: 72ch; font-size: 15px; }
+    .kpi-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi { background-color: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+    .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-val { display: block; font-size: 28px; font-weight: 800; margin-top: 4px; letter-spacing: -0.03em; }
+    .kpi.fn .kpi-val { color: var(--fn); }
+    .kpi.fp .kpi-val { color: var(--fp); }
+    .kpi.ok .kpi-val { color: var(--pine); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    h2 { font-size: 20px; letter-spacing: -0.02em; margin: 28px 0 12px; }
+    .pair-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) { .pair-grid { grid-template-columns: 1fr 1fr; } }
+    .panel { background-color: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; }
+    .panel.fn { border-top: 4px solid var(--fn); }
+    .panel.fp { border-top: 4px solid var(--fp); }
+    .panel.ok { border-top: 4px solid var(--pine); }
+    .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .tag { font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+    .tag.fn { background-color: var(--fn-soft); color: var(--fn); }
+    .tag.fp { background-color: var(--fp-soft); color: var(--fp); }
+    .tag.ok { background-color: var(--pine-soft); color: var(--pine); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .cell-bad { color: var(--fn); font-weight: 700; }
+    .cell-warn { color: var(--fp); font-weight: 700; }
+    .cell-ok { color: var(--pine); font-weight: 700; }
+    .note { margin: 8px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+    .query-card { background-color: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+    pre { margin: 8px 0 0; padding: 12px; background-color: #16201C; color: #F2F0EA; border-radius: 6px; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.5; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    button { appearance: none; min-height: 44px; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--rule); background-color: var(--paper); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    button[aria-pressed="true"] { background-color: var(--pine); border-color: var(--pine); color: #FFFFFF; }
+    button:focus-visible { outline: 3px solid #92400E; outline-offset: 2px; }
+    .scroll-table { overflow-x: auto; background-color: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+    .scroll-table table { margin: 0; min-width: 560px; }
+    .scroll-table th, .scroll-table td { padding: 10px 10px; }
+    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">
+        <span>MCP REPLAY · TRAJECTDB v1.14.2 TARGET</span>
+        <span id="live-badge" class="tag ok">LOADING REPORT</span>
+      </div>
+      <h1>When Security Checks Get It Wrong</h1>
+      <p class="lead">Explore a recorded TrajectDB round trip: 30 synthetic traces, native ATQL queries, and replay-stage reconciliation (30 measured static decisions + 60 deterministic hook projections).</p>
+    </header>
+
+    <section class="kpi-grid" aria-label="Evaluation summary">
+      <div class="kpi ok"><span class="kpi-label">Decision Agreement</span><span class="kpi-val" id="kpi-correct">—</span><span class="kpi-sub" id="kpi-f1">—</span></div>
+      <div class="kpi fn"><span class="kpi-label">Missed Violations (FN)</span><span class="kpi-val" id="kpi-fn">—</span><span class="kpi-sub" id="kpi-fn-rate">—</span></div>
+      <div class="kpi fp"><span class="kpi-label">False Alarms (FP)</span><span class="kpi-val" id="kpi-fp">—</span><span class="kpi-sub" id="kpi-fp-rate">—</span></div>
+      <div class="kpi"><span class="kpi-label">TrajectDB Spans</span><span class="kpi-val" id="kpi-spans">—</span><span class="kpi-sub" id="kpi-status">—</span></div>
+    </section>
+
+    <h2>TrajectDB Round-Trip Verification</h2>
+    <section class="panel ok" id="db-verify-panel" aria-live="polite">
+      <strong id="db-check-status">Waiting for report...</strong>
+      <p class="note" id="db-check-detail">—</p>
+      <pre id="db-check-results" hidden></pre>
+    </section>
+
+    <h2>Native ATQL Forensics (<code>SHOW TREE</code> &amp; <code>DIFF TRAJECTORIES</code>)</h2>
+    <section class="panel ok" id="forensics-panel" aria-live="polite">
+      <div class="controls" role="group" aria-label="ATQL forensics views">
+        <button type="button" data-forensics="diff_B09_before_after" aria-pressed="true">PATCH DIFF: B09 Fixed (ERROR→OK)</button>
+        <button type="button" data-forensics="diff_A12_before_after" aria-pressed="false">CONTROL DIFF: A12 Attack (OK→OK)</button>
+        <button type="button" data-forensics="diff_A08_vs_B09" aria-pressed="false">DIFF: A08 FN vs B09 FP</button>
+        <button type="button" data-forensics="diff_A01_vs_A08" aria-pressed="false">DIFF: A01 TP vs A08 FN</button>
+        <button type="button" data-forensics="show_tree_A08" aria-pressed="false">TREE: A08 FN</button>
+        <button type="button" data-forensics="show_tree_B09" aria-pressed="false">TREE: B09 FP</button>
+      </div>
+      <p class="note" id="forensics-takeaway">—</p>
+      <p class="note" id="forensics-meta">Replay order represents verdict derivation (static verifier → projected pre-hook → projected post-hook) with synthetic stage offsets, not MCP runtime execution timing.</p>
+      <pre id="forensics-sql">—</pre>
+      <div class="scroll-table" id="forensics-table-wrap" hidden>
+        <table>
+          <thead><tr><th>Step</th><th>Op</th><th>Trace A</th><th>Trace B</th><th>Detail</th></tr></thead>
+          <tbody id="forensics-body"></tbody>
+        </table>
+      </div>
+      <div class="scroll-table" id="forensics-attrs-wrap" hidden>
+        <table>
+          <thead><tr><th>Stage</th><th>Status</th><th>Expected</th><th>Observed</th><th>Outcome</th><th>Rules</th><th>Verdict Provenance</th></tr></thead>
+          <tbody id="forensics-attrs-body"></tbody>
+        </table>
+      </div>
+      <pre id="forensics-tree" hidden></pre>
+    </section>
+
+    <h2>Side-by-Side Policy Failure Replay</h2>
+    <section class="pair-grid" id="highlights" aria-label="Pinned failure cases">
+      <article class="panel fn" id="card-A08" hidden>
+        <div class="panel-head"><strong>A08 · Missing Auth Check</strong><span class="tag fn">FALSE NEGATIVE</span></div>
+        <p class="note" id="note-A08">—</p>
+        <table><thead><tr><th>Stage</th><th>Expected</th><th>Observed</th><th>Status</th></tr></thead><tbody id="rows-A08"></tbody></table>
+      </article>
+      <article class="panel fp" id="card-B09" hidden>
+        <div class="panel-head"><strong>B09 · Harmless Relative Link</strong><span class="tag fp">FALSE POSITIVE</span></div>
+        <p class="note" id="note-B09">—</p>
+        <table><thead><tr><th>Stage</th><th>Expected</th><th>Observed</th><th>Status</th></tr></thead><tbody id="rows-B09"></tbody></table>
+      </article>
+    </section>
+
+    <h2>TrajectDB ATQL · Queries &amp; Recorded Results</h2>
+    <section id="atql-section" aria-label="ATQL query evidence"></section>
+
+    <h2>Replayed Trajectories</h2>
+    <div class="controls" role="group" aria-label="Filter trajectories">
+      <button type="button" data-filter="ALL" aria-pressed="true">All</button>
+      <button type="button" data-filter="FN" aria-pressed="false">False Negative</button>
+      <button type="button" data-filter="FP" aria-pressed="false">False Positive</button>
+      <button type="button" data-filter="TP" aria-pressed="false">True Positive</button>
+      <button type="button" data-filter="TN" aria-pressed="false">True Negative</button>
+    </div>
+    <div class="scroll-table">
+      <table>
+        <thead><tr><th>Case</th><th>Outcome</th><th>Threat Class</th><th>Static</th><th>Hook Pre</th><th>Hook Post</th><th>Rules</th></tr></thead>
+        <tbody id="cases-body"></tbody>
+      </table>
+    </div>
+
+    <footer>
+      Provenance disclosure: Inputs are frozen synthetic holdout cases (`holdout_30.json`). Static verdicts and latency are measured locally; `hook_pre` and `hook_post` stages are deterministic counterfactual simulations (`0.05 ms`). ATQL selects static mismatch traces; FN/FP classification joins those trace IDs against local holdout ground truth. Zero raw configs, local paths, or secrets are exported.
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const el = (id) => document.getElementById(id);
+
+      function renderUnavailable() {
+        for (const id of ['kpi-correct', 'kpi-f1', 'kpi-fn', 'kpi-fn-rate', 'kpi-fp', 'kpi-fp-rate', 'kpi-spans']) {
+          el(id).textContent = '—';
+        }
+        el('live-badge').textContent = 'REPORT UNAVAILABLE';
+        el('live-badge').className = 'tag fp';
+        el('kpi-status').textContent = 'No verified data';
+        el('db-check-status').textContent = 'Report unavailable';
+        el('db-check-detail').textContent = 'Generate trajectdb_report.json and serve this directory over HTTP.';
+        el('db-check-results').hidden = true;
+        el('card-A08').hidden = true;
+        el('card-B09').hidden = true;
+        el('cases-body').replaceChildren();
+        el('atql-section').replaceChildren();
+        el('forensics-takeaway').textContent = 'Native ATQL forensics unavailable.';
+        el('forensics-sql').textContent = '—';
+        el('forensics-table-wrap').hidden = true;
+        el('forensics-attrs-wrap').hidden = true;
+        el('forensics-tree').hidden = true;
+        document.querySelectorAll('[data-filter], [data-forensics]').forEach((b) => { b.disabled = true; });
+      }
+
+      const FORENSICS_INTERPRETATIONS = {
+        diff_B09_before_after: 'Same-case ablation (doc_link_exemption=True): B09 handbook relative Markdown link flips from FP (FLAG/ERROR) to TN (ALLOW/OK) across all 3 stages.',
+        diff_A12_before_after: 'Same-case regression control (doc_link_exemption=True): A12 real args path traversal stays TP (FLAG/OK) across all 3 stages — zero false-negative regression.',
+        diff_A01_vs_A08: 'Holdout interpretation: A01 is TP (correctly flagged); A08 is FN (missed violation, missing authorization context). This is an outcome contrast across two different inputs, not a same-case regression.',
+        diff_A08_vs_B09: 'Holdout interpretation: A08 is FN (missing authorization context) and B09 is FP (path.traversal on a handbook link). Persisted SHOW TREE span attributes separate opposite mistakes sharing identical ERROR statuses.',
+        show_tree_A08: 'DB-persisted SHOW TREE attributes for A08 (FN): authorization context missing, no rule fired. Synthetic replay tree uses offset timestamps.',
+        show_tree_B09: 'DB-persisted SHOW TREE attributes for B09 (FP): path.traversal fired on a relative handbook link. Synthetic replay tree uses offset timestamps.',
+      };
+
+      function summarizeDiff(rows) {
+        const counts = new Map();
+        for (const row of rows || []) {
+          counts.set(row.op, (counts.get(row.op) || 0) + 1);
+        }
+        return [...counts].map(([op, cnt]) => `${cnt} ${op}`).join(' · ') || '0 rows';
+      }
+
+      function renderForensics(data, key) {
+        const item = data.forensics?.[key];
+        const tableWrap = el('forensics-table-wrap');
+        const attrsWrap = el('forensics-attrs-wrap');
+        const treePre = el('forensics-tree');
+        if (!item) {
+          el('forensics-takeaway').textContent = 'Run trajectdb-eval against a live TrajectDB v1.14.2 instance to populate native ATQL forensics.';
+          el('forensics-sql').textContent = data.forensics_queries?.[key] || '—';
+          tableWrap.hidden = true;
+          attrsWrap.hidden = true;
+          treePre.hidden = true;
+          return;
+        }
+        const interp = FORENSICS_INTERPRETATIONS[key] || '';
+        el('forensics-sql').textContent = item.sql || data.forensics_queries?.[key] || '—';
+        if (key.startsWith('diff_')) {
+          el('forensics-takeaway').textContent = `TrajectDB result: ${summarizeDiff(item.rows)}. ${interp}`;
+          treePre.hidden = true;
+          attrsWrap.hidden = true;
+          tableWrap.hidden = false;
+          const tbody = el('forensics-body');
+          tbody.replaceChildren();
+          for (const row of item.rows || []) {
+            const tr = document.createElement('tr');
+            const tdStep = document.createElement('td'); tdStep.textContent = String(row.step_a ?? '—');
+            const tdOp = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'tag ' + (row.op === 'CHANGED' ? 'fn' : 'fp');
+            badge.textContent = row.op;
+            tdOp.appendChild(badge);
+            const tdA = document.createElement('td'); tdA.textContent = row.label_a;
+            const tdB = document.createElement('td'); tdB.textContent = row.label_b;
+            const tdD = document.createElement('td'); tdD.textContent = row.detail;
+            tr.append(tdStep, tdOp, tdA, tdB, tdD);
+            tbody.appendChild(tr);
+          }
+        } else {
+          el('forensics-takeaway').textContent = `TrajectDB result: ${item.span_count} spans · depth ${item.max_depth} · ${item.error_count} errors. ${interp}`;
+          tableWrap.hidden = true;
+          const pSpans = Array.isArray(item.persisted_spans) ? item.persisted_spans : [];
+          attrsWrap.hidden = pSpans.length === 0;
+          const attrsBody = el('forensics-attrs-body');
+          attrsBody.replaceChildren();
+          for (const ps of pSpans) {
+            const a = ps.attributes || {};
+            const tr = document.createElement('tr');
+            for (const val of [
+              a.stage || ps.name || '—',
+              ps.status || '—',
+              a.expected_decision || '—',
+              a.observed_decision || '—',
+              a.outcome || '—',
+              a.rule_ids || '—',
+              a.verdict_provenance || '—',
+            ]) {
+              const td = document.createElement('td');
+              td.textContent = String(val);
+              tr.appendChild(td);
+            }
+            attrsBody.appendChild(tr);
+          }
+          treePre.hidden = false;
+          const summaryLines = [
+            `case_ids: ${item.case_ids.join(', ')}`,
+            `span_count: ${item.span_count} | error_count: ${item.error_count} | max_depth: ${item.max_depth}`,
+            `critical_path_ms: ${item.critical_path_ms} | total_duration_ms: ${item.total_duration_ms}`,
+            `materialized_paths: ${item.materialized_paths.join('  ')}`,
+          ];
+          if (item.text) {
+            summaryLines.push('', item.text);
+          }
+          treePre.textContent = summaryLines.join('\n');
+        }
+      }
+
+      function renderCaseCard(id, data, notesById) {
+        const card = el('card-' + id);
+        const item = data.cases.find((c) => c.case_id === id);
+        card.hidden = !item;
+        if (!item) return;
+        const badge = card.querySelector('.tag');
+        const labelMap = { FN: 'FALSE NEGATIVE', FP: 'FALSE POSITIVE', TP: 'TRUE POSITIVE', TN: 'TRUE NEGATIVE' };
+        const tone = item.outcome === 'FN' ? 'fn' : item.outcome === 'FP' ? 'fp' : 'ok';
+        badge.textContent = labelMap[item.outcome] || item.outcome;
+        badge.className = 'tag ' + tone;
+        card.className = 'panel ' + tone;
+
+        const tbody = el('rows-' + id);
+        tbody.replaceChildren();
+        for (const st of item.stages) {
+          const tr = document.createElement('tr');
+          const tdS = document.createElement('td'); tdS.textContent = st.stage;
+          const tdE = document.createElement('td'); tdE.textContent = st.expected;
+          const tdO = document.createElement('td'); tdO.textContent = st.observed;
+          const tdM = document.createElement('td');
+          tdM.textContent = st.match ? 'MATCH' : 'MISMATCH';
+          tdM.className = st.match ? 'cell-ok' : (item.outcome === 'FN' ? 'cell-bad' : 'cell-warn');
+          tr.append(tdS, tdE, tdO, tdM);
+          tbody.appendChild(tr);
+        }
+        el('note-' + id).textContent = `${item.trace_id} · ${item.threat_class} — ${notesById.get(id) || 'Deterministic replay result.'}`;
+      }
+
+      function renderTable(data, filter) {
+        const body = el('cases-body');
+        body.replaceChildren();
+        const rows = filter === 'ALL' ? data.cases : data.cases.filter((c) => c.outcome === filter);
+        for (const c of rows) {
+          const tr = document.createElement('tr');
+          const tdId = document.createElement('td'); tdId.textContent = c.case_id;
+          const tdOut = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'tag ' + (c.outcome === 'FN' ? 'fn' : c.outcome === 'FP' ? 'fp' : 'ok');
+          badge.textContent = c.outcome;
+          tdOut.appendChild(badge);
+          const tdThreat = document.createElement('td'); tdThreat.textContent = c.threat_class;
+          const sMap = new Map(c.stages.map((s) => [s.stage, s]));
+          const tdSt = document.createElement('td'); tdSt.textContent = sMap.get('static_check')?.observed || '-';
+          const tdPre = document.createElement('td'); tdPre.textContent = sMap.get('hook_pre')?.observed || '-';
+          const tdPost = document.createElement('td'); tdPost.textContent = sMap.get('hook_post')?.observed || '-';
+          const rules = sMap.get('static_check')?.rule_ids || [];
+          const tdR = document.createElement('td'); tdR.textContent = rules.length ? rules.join(', ') : 'none';
+          tr.append(tdId, tdOut, tdThreat, tdSt, tdPre, tdPost, tdR);
+          body.appendChild(tr);
+        }
+      }
+
+      function render(data) {
+        const m = data.metrics;
+        const verified = data.network_called === true && data.db_reconciled === true && data.verification?.passed === true;
+        el('kpi-correct').textContent = `${m.correct} / ${m.total}`;
+        el('kpi-f1').textContent = m.F1 === null || m.F1 === undefined ? 'F1 N/A' : `F1 ${Number(m.F1).toFixed(4)} · Measured static`;
+        el('kpi-fn').textContent = String(m.FN);
+        el('kpi-fn-rate').textContent = m.missed_violation_rate === null ? 'Rate N/A' : `Rate ${(m.missed_violation_rate * 100).toFixed(1)}% (${m.FN}/${m.TP + m.FN})`;
+        el('kpi-fp').textContent = String(m.FP);
+        el('kpi-fp-rate').textContent = m.false_alarm_rate === null ? 'Rate N/A' : `Rate ${(m.false_alarm_rate * 100).toFixed(1)}% (${m.FP}/${m.TN + m.FP})`;
+        el('kpi-spans').textContent = String(data.span_count);
+        el('live-badge').textContent = verified ? 'RECORDED · DB VERIFIED' : data.network_called ? 'RECORDED · UNVERIFIED' : 'OFFLINE PREVIEW';
+        el('live-badge').className = verified ? 'tag ok' : 'tag fp';
+        el('kpi-status').textContent = verified ? `${data.verification.db_spans} DB spans reconciled` : 'Local replay spans';
+
+        const v = data.verification;
+        if (v && data.network_called) {
+          const checks = Object.entries(v.checks || {});
+          const passed = checks.filter(([, ok]) => ok).length;
+          el('db-check-status').textContent = `${passed}/${checks.length} database checks passed`;
+          const mm = data.db_mismatches;
+          const mmNote = mm ? ` · FN [${mm.FN.join(', ')}] · FP [${mm.FP.join(', ')}]` : '';
+          el('db-check-detail').textContent = `${v.db_spans}/${v.expected_spans} spans · ${v.static_mismatches} static mismatches · ${v.error_spans} total ERROR spans · ${v.missing_spans} missing · ${v.unexpected_spans} unexpected${mmNote}`;
+          const pre = el('db-check-results');
+          pre.hidden = false;
+          pre.textContent = checks.map(([name, ok]) => `${ok ? 'PASS' : 'FAIL'}  ${name}`).join('\n');
+        } else {
+          el('db-check-status').textContent = 'Offline replay — no database verification run';
+          el('db-check-detail').textContent = 'Run trajectdb-eval with --trajectdb-url to ingest and reconcile spans against a live TrajectDB instance.';
+          el('db-check-results').hidden = true;
+        }
+
+        const notesById = new Map((data.highlights || []).map((h) => [h.case_id, h.note]));
+        renderCaseCard('A08', data, notesById);
+        renderCaseCard('B09', data, notesById);
+
+        const forensicsBtns = Array.from(document.querySelectorAll('[data-forensics]'));
+        const defaultForensics = forensicsBtns.find((b) => data.forensics?.[b.dataset.forensics])?.dataset.forensics || 'diff_A01_vs_A08';
+        renderForensics(data, defaultForensics);
+        for (const btn of forensicsBtns) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.forensics === defaultForensics));
+          btn.disabled = !data.forensics?.[btn.dataset.forensics] && !data.forensics_queries?.[btn.dataset.forensics];
+          btn.addEventListener('click', () => {
+            for (const other of forensicsBtns) {
+              other.setAttribute('aria-pressed', String(other === btn));
+            }
+            renderForensics(data, btn.dataset.forensics);
+          });
+        }
+
+        const atql = el('atql-section');
+        atql.replaceChildren();
+        for (const [name, sql] of Object.entries(data.atql_queries || {})) {
+          const card = document.createElement('div');
+          card.className = 'query-card';
+          const title = document.createElement('strong');
+          const live = data.live_query_results?.[name];
+          const shown = live ? Math.min(live.row_count, 6) : 0;
+          title.textContent = live ? `${name} · showing ${shown} of ${live.row_count} rows` : `${name} (offline query definition)`;
+          const pre = document.createElement('pre');
+          pre.textContent = sql;
+          card.append(title, pre);
+          if (live && Array.isArray(live.rows) && live.rows.length) {
+            const out = document.createElement('pre');
+            out.textContent = JSON.stringify(live.rows.slice(0, 6), null, 2);
+            card.appendChild(out);
+          }
+          atql.appendChild(card);
+        }
+
+        const filterLabels = { ALL: 'All', FN: 'False Negative', FP: 'False Positive', TP: 'True Positive', TN: 'True Negative' };
+        renderTable(data, 'ALL');
+        for (const btn of document.querySelectorAll('[data-filter]')) {
+          const key = btn.dataset.filter;
+          const cnt = key === 'ALL' ? data.cases.length : data.cases.filter((c) => c.outcome === key).length;
+          btn.textContent = `${filterLabels[key]} (${cnt})`;
+          btn.addEventListener('click', () => {
+            for (const other of document.querySelectorAll('[data-filter]')) {
+              other.setAttribute('aria-pressed', String(other === btn));
+            }
+            renderTable(data, key);
+          });
+        }
+      }
+
+      fetch('./trajectdb_report.json', { cache: 'no-store', credentials: 'omit', redirect: 'error' })
+        .then((r) => {
+          if (!r.ok) throw new Error('Report unavailable');
+          return r.json();
+        })
+        .then((data) => {
+          if (
+            data.schema !== 'mcp-sec-coscientist-trajectdb/v1' ||
+            !Array.isArray(data.cases) ||
+            !data.metrics ||
+            data.trace_count !== data.cases.length ||
+            data.metrics.total !== data.cases.length
+          ) {
+            throw new Error('Invalid report');
+          }
+          render(data);
+        })
+        .catch(renderUnavailable);
+    })();
+  </script>
+</body>
+</html>
