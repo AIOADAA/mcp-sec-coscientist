@@ -95,6 +95,19 @@
       <pre id="db-check-results" hidden></pre>
     </section>
 
+    <h2>Future AGI Eval · Guard · Observe</h2>
+    <section class="panel ok" id="fi-panel" aria-live="polite">
+      <strong id="fi-status">Loading Future AGI evaluation bundle...</strong>
+      <p class="note" id="fi-detail">Strict-allowlist OTLP-compatible metadata spans linking every holdout verdict, guardrail action, and patch ablation to TrajectDB.</p>
+      <div class="kpi-grid" style="margin-top:12px;">
+        <div class="kpi ok"><span class="kpi-label">Eval Agreement</span><span class="kpi-val" id="fi-eval">—</span><span class="kpi-sub">static_check PASS</span></div>
+        <div class="kpi ok"><span class="kpi-label">Guard Block Rate</span><span class="kpi-val" id="fi-block">—</span><span class="kpi-sub">violations blocked</span></div>
+        <div class="kpi fp"><span class="kpi-label">False Block Rate</span><span class="kpi-val" id="fi-fblock">—</span><span class="kpi-sub">benign flagged</span></div>
+        <div class="kpi ok"><span class="kpi-label">Trace Linkage</span><span class="kpi-val" id="fi-link">—</span><span class="kpi-sub">OTLP + TrajectDB IDs</span></div>
+      </div>
+      <p class="note" id="fi-ablation">—</p>
+    </section>
+
     <h2>Native ATQL Forensics (<code>SHOW TREE</code> &amp; <code>DIFF TRAJECTORIES</code>)</h2>
     <section class="panel ok" id="forensics-panel" aria-live="polite">
       <div class="controls" role="group" aria-label="ATQL forensics views">
@@ -433,6 +446,26 @@
           render(data);
         })
         .catch(renderUnavailable);
+
+      fetch('./future_agi_eval_report.json', { cache: 'no-store', credentials: 'omit', redirect: 'error' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((fi) => {
+          if (!fi || fi.schema !== 'mcp-sec-coscientist-future-agi/v1' || !fi.metrics) return;
+          const m = fi.metrics;
+          el('fi-status').textContent = `${fi.mode === 'live_exported' ? 'Live exported to Future AGI' : 'Offline verified bundle'} · ${m.baseline_spans} baseline + ${m.ablation_spans} ablation spans`;
+          el('fi-eval').textContent = `${(m.eval_agreement_rate * 100).toFixed(1)}%`;
+          el('fi-block').textContent = `${(m.guard_block_rate * 100).toFixed(1)}%`;
+          el('fi-fblock').textContent = `${(m.guard_false_block_rate * 100).toFixed(1)}%`;
+          el('fi-link').textContent = `${(m.trace_linkage_rate * 100).toFixed(0)}%`;
+          const b09 = fi.ablation?.cases?.B09;
+          const a12 = fi.ablation?.cases?.A12;
+          if (b09 && a12) {
+            el('fi-ablation').textContent = `Patch ablation (doc_link_exemption): B09 ${b09.before_outcome}→${b09.after_outcome} (${b09.before_action}→${b09.after_action}) · A12 control ${a12.before_outcome}→${a12.after_outcome}. Allowlist verified: ${String(fi.allowlist_verified)}.`;
+          }
+        })
+        .catch(() => {
+          el('fi-status').textContent = 'Future AGI bundle unavailable (run future-agi-eval --out-dir demo).';
+        });
     })();
   </script>
 </body>
