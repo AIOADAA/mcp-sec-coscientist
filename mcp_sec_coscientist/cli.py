@@ -23,11 +23,14 @@ def main(argv=None):
     holdout = commands.add_parser('holdout-eval', help='Evaluate 30 offline cases with Wilson intervals')
     replay = commands.add_parser('replay-eval', help='Export strict-allowlist offline trace replay spans')
     tdb = commands.add_parser('trajectdb-eval', help='Export replay spans and run opt-in TrajectDB ATQL evaluation')
-    for p in (bench, live, run, holdout, replay, tdb):
+    fi = commands.add_parser('future-agi-eval', help='Export strict-allowlist Future AGI Eval/Guard/Observe bundle')
+    for p in (bench, live, run, holdout, replay, tdb, fi):
         p.add_argument('--out-dir', default='reports')
     replay.add_argument('--case', action='append', default=None, help='Holdout case ID to replay (repeatable)')
     tdb.add_argument('--case', action='append', default=None, help='Holdout case ID to replay (repeatable)')
     tdb.add_argument('--trajectdb-url', default=None, help='Optional live TrajectDB HTTP endpoint (default: offline)')
+    fi.add_argument('--case', action='append', default=None, help='Holdout case ID to include (repeatable)')
+    fi.add_argument('--export-live', action='store_true', help='Opt-in live export to pinned https://api.futureagi.com (requires FI_API_KEY & FI_SECRET_KEY)')
     analyze.add_argument('target')
     analyze.add_argument('--format', choices=['text', 'json'], default='text')
     run.add_argument('target')
@@ -35,6 +38,12 @@ def main(argv=None):
     run.add_argument('--mode', choices=['offline', *PROVIDERS], default='offline')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'future-agi-eval':
+            from .future_agi_bridge import build_future_agi_eval_report, write_future_agi_report
+            report = build_future_agi_eval_report(case_ids=args.case, export_live=args.export_live)
+            out_file = write_future_agi_report(args.out_dir, report)
+            print(str(out_file))
+            return 0
         if args.command == 'trajectdb-eval':
             from .trajectdb_bridge import run_trajectdb_eval, write_trajectdb_report
             report = run_trajectdb_eval(trajectdb_url=args.trajectdb_url, case_ids=args.case)
@@ -110,8 +119,8 @@ def main(argv=None):
             print(json.dumps(summary if fmt == 'json' else sarif(rows, summary)))
         return int(not synthetic and any(row[2] for row in rows))
     except (ValueError, OSError, OverflowError, RuntimeError):
-        if args.command in ('replay-eval', 'trajectdb-eval'):
-            msg = 'Invalid replay/TrajectDB configuration, corpus or report destination.'
+        if args.command in ('replay-eval', 'trajectdb-eval', 'future-agi-eval'):
+            msg = 'Invalid replay/TrajectDB/Future AGI configuration, corpus or report destination.'
         else:
             msg = 'Invalid results, path or report destination.'
         print(msg, file=sys.stderr)

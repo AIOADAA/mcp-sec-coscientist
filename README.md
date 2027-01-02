@@ -131,6 +131,18 @@ python -m mcp_sec_coscientist trajectdb-eval --trajectdb-url http://127.0.0.1:43
 python -m http.server 8000 --bind 127.0.0.1 --directory demo
 ```
 
+### Future AGI Eval · Guard · Observe (`future-agi-eval`)
+
+Reuses the strict fail-closed span allowlist to emit OTLP-compatible metadata-only attributes (`fi.span.kind`, `fi.eval.verdict`, `fi.guard.action`, `trajectdb.trace_id`) linking every holdout decision, guardrail action, and `doc_link_exemption` ablation (`B09 FP -> TN`, `A12 TP -> TP`) to TrajectDB.
+
+```sh
+# Offline verified bundle (zero network, zero keys -> demo/future_agi_eval_report.json)
+python -m mcp_sec_coscientist future-agi-eval --out-dir demo
+
+# Opt-in live export to pinned https://api.futureagi.com/v1/traces (no redirects)
+FI_API_KEY=... FI_SECRET_KEY=... python -m mcp_sec_coscientist future-agi-eval --export-live --out-dir demo
+```
+
 ### Live-Verified Native ATQL Forensics (`10/10` Checks Passed)
 
 ```sql
